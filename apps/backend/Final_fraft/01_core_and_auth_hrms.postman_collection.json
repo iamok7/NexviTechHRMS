@@ -1,0 +1,802 @@
+{
+    "info": {
+        "_postman_id": "7b9a7c26-5c40-4f5b-a3a4-01c7a0f4c001",
+        "name": "01 - Core & Auth - HRMS Phase 1",
+        "description": "Core health check and authentication flows for HRMS Phase 1. Includes login for Admin, HR, Manager, and Employee, with token storage as collection variables.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Core & Auth",
+            "item": [
+                {
+                    "name": "01 - Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/healthz",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "healthz"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "pm.test(\"Response body has status ok\", function () {",
+                                    "    try {",
+                                    "        var json = pm.response.json();",
+                                    "        pm.expect(json.status || json.env || json.ok || json.success).to.not.equal(undefined);",
+                                    "    } catch (e) {",
+                                    "        console.log(\"Non-JSON health response\");",
+                                    "    }",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - Admin Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "name": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"Login response is not JSON\", e);\n}\n",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"admin_access_token\", json.access);",
+                                    "}",
+                                    "if (json && json.refresh) {",
+                                    "  pm.collectionVariables.set(\"admin_refresh_token\", json.refresh);",
+                                    "}",
+                                    "if (json && json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set(\"admin_user_id\", json.user.id.toString());",
+                                    "}",
+                                    "",
+                                    "pm.test(\"Access token is present\", function () {",
+                                    "  pm.expect(json.access, \"access token\").to.exist;",
+                                    "});",
+                                    "",
+                                    "pm.test(\"Refresh token is present\", function () {",
+                                    "  pm.expect(json.refresh, \"refresh token\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "03 - Admin Refresh Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{admin_refresh_token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"Refresh response is not JSON\", e);\n}\n",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"admin_access_token\", json.access);",
+                                    "}",
+                                    "",
+                                    "pm.test(\"New access token is present\", function () {",
+                                    "  pm.expect(json.access, \"access token\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - Admin Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{admin_access_token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"/me response is not JSON\", e);\n}\n",
+                                    "pm.test(\"User object present\", function () {",
+                                    "  pm.expect(json.user, \"user\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "05 - HR Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "name": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{hr_email}}\",\n  \"password\": \"{{hr_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"HR login response is not JSON\", e);\n}\n",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"hr_access_token\", json.access);",
+                                    "}",
+                                    "if (json && json.refresh) {",
+                                    "  pm.collectionVariables.set(\"hr_refresh_token\", json.refresh);",
+                                    "}",
+                                    "if (json && json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set(\"hr_user_id\", json.user.id.toString());",
+                                    "}",
+                                    "",
+                                    "pm.test(\"Access token is present\", function () {",
+                                    "  pm.expect(json.access, \"access token\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "06 - HR Refresh Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{hr_refresh_token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"HR refresh response is not JSON\", e);\n}\n",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"hr_access_token\", json.access);",
+                                    "}",
+                                    "",
+                                    "pm.test(\"New access token is present\", function () {",
+                                    "  pm.expect(json.access, \"access token\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "07 - HR Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{hr_access_token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"HR /me response is not JSON\", e);\n}\n",
+                                    "pm.test(\"User object present\", function () {",
+                                    "  pm.expect(json.user, \"user\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "08 - Manager Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "name": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{manager_email}}\",\n  \"password\": \"{{manager_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"Manager login response is not JSON\", e);\n}\n",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"manager_access_token\", json.access);",
+                                    "}",
+                                    "if (json && json.refresh) {",
+                                    "  pm.collectionVariables.set(\"manager_refresh_token\", json.refresh);",
+                                    "}",
+                                    "if (json && json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set(\"manager_user_id\", json.user.id.toString());",
+                                    "}",
+                                    "",
+                                    "pm.test(\"Access token is present\", function () {",
+                                    "  pm.expect(json.access, \"access token\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "09 - Manager Refresh Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{manager_refresh_token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"Manager refresh response is not JSON\", e);\n}\n",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"manager_access_token\", json.access);",
+                                    "}",
+                                    "",
+                                    "pm.test(\"New access token is present\", function () {",
+                                    "  pm.expect(json.access, \"access token\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "10 - Manager Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{manager_access_token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"Manager /me response is not JSON\", e);\n}\n",
+                                    "pm.test(\"User object present\", function () {",
+                                    "  pm.expect(json.user, \"user\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "11 - Employee Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "name": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{employee_email}}\",\n  \"password\": \"{{employee_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"Employee login response is not JSON\", e);\n}\n",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"employee_access_token\", json.access);",
+                                    "}",
+                                    "if (json && json.refresh) {",
+                                    "  pm.collectionVariables.set(\"employee_refresh_token\", json.refresh);",
+                                    "}",
+                                    "if (json && json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set(\"employee_user_id\", json.user.id.toString());",
+                                    "}",
+                                    "",
+                                    "pm.test(\"Access token is present\", function () {",
+                                    "  pm.expect(json.access, \"access token\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "12 - Employee Refresh Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{employee_refresh_token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"Employee refresh response is not JSON\", e);\n}\n",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"employee_access_token\", json.access);",
+                                    "}",
+                                    "",
+                                    "pm.test(\"New access token is present\", function () {",
+                                    "  pm.expect(json.access, \"access token\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "13 - Employee Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{employee_access_token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "var json = {};\ntry {\n  json = pm.response.json();\n} catch (e) {\n  console.log(\"Employee /me response is not JSON\", e);\n}\n",
+                                    "pm.test(\"User object present\", function () {",
+                                    "  pm.expect(json.user, \"user\").to.exist;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:5000",
+            "type": "string"
+        },
+        {
+            "key": "admin_email",
+            "value": "admin@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "admin_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "hr_email",
+            "value": "hr@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "hr_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "manager_email",
+            "value": "manager@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "manager_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "employee_email",
+            "value": "employee@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "employee_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "admin_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "admin_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "admin_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "hr_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "hr_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "hr_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "manager_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "manager_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "manager_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employee_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employee_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employee_user_id",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}

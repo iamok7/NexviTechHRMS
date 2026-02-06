@@ -1,0 +1,1305 @@
+{
+    "info": {
+        "_postman_id": "00000000-0000-0000-0000-000000000202",
+        "name": "02 - Security & RBAC - HRMS Phase 1",
+        "description": "Security & RBAC management APIs for HRMS Phase 1. This collection is self-contained and includes its own auth requests plus explicit Authorization headers.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "00 - Auth (Local for this Collection)",
+            "item": [
+                {
+                    "name": "01 - Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/healthz",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "healthz"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - Admin Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"admin_access_token\", json.access);",
+                                    "}",
+                                    "if (json && json.refresh) {",
+                                    "  pm.collectionVariables.set(\"admin_refresh_token\", json.refresh);",
+                                    "}",
+                                    "if (json && json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set(\"admin_user_id\", json.user.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "03 - Admin Refresh Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_refresh_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"admin_access_token\", json.access);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - Admin Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "05 - HR Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{hr_email}}\",\n  \"password\": \"{{hr_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "if (json && json.access) pm.collectionVariables.set(\"hr_access_token\", json.access);",
+                                    "if (json && json.refresh) pm.collectionVariables.set(\"hr_refresh_token\", json.refresh);",
+                                    "if (json && json.user && json.user.id) pm.collectionVariables.set(\"hr_user_id\", json.user.id.toString());"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "06 - Manager Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{manager_email}}\",\n  \"password\": \"{{manager_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "if (json && json.access) pm.collectionVariables.set(\"manager_access_token\", json.access);",
+                                    "if (json && json.refresh) pm.collectionVariables.set(\"manager_refresh_token\", json.refresh);",
+                                    "if (json && json.user && json.user.id) pm.collectionVariables.set(\"manager_user_id\", json.user.id.toString());"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "07 - Employee Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{employee_email}}\",\n  \"password\": \"{{employee_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "if (json && json.access) pm.collectionVariables.set(\"employee_access_token\", json.access);",
+                                    "if (json && json.refresh) pm.collectionVariables.set(\"employee_refresh_token\", json.refresh);",
+                                    "if (json && json.user && json.user.id) pm.collectionVariables.set(\"employee_user_id\", json.user.id.toString());"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Security",
+            "item": [
+                {
+                    "name": "01 - My Permissions (current token)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/security/me-permissions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "security",
+                                "me-permissions"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Security Admin",
+            "item": [
+                {
+                    "name": "01 - List Staff (by roles / search)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/security/staff?roles=&q=&is_active=true&page=1&size=50",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "security",
+                                "staff"
+                            ],
+                            "query": [
+                                {
+                                    "key": "roles",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "q",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "is_active",
+                                    "value": "true"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "50"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - List Users with Roles & Permissions",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/security/users-permissions?q=&is_active=true&page=1&size=50",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "security",
+                                "users-permissions"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "is_active",
+                                    "value": "true"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "50"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - List Roles (security view)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/security/roles",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "security",
+                                "roles"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - List Permissions (security view)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/security/permissions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "security",
+                                "permissions"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - Grant Role to User (security_admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{rbac_test_user_email}}\",\n  \"role\": \"{{rbac_test_role_code}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/security/grant-role",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "security",
+                                "grant-role"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "06 - Revoke Role from User (security_admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{rbac_test_user_email}}\",\n  \"role\": \"{{rbac_test_role_code}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/security/revoke-role",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "security",
+                                "revoke-role"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "07 - Grant Permission to Role (security_admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"role\": \"{{rbac_test_role_code}}\",\n  \"perm\": \"{{rbac_test_perm_code}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/security/grant-perm",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "security",
+                                "grant-perm"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "08 - Revoke Permission from Role (security_admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"role\": \"{{rbac_test_role_code}}\",\n  \"perm\": \"{{rbac_test_perm_code}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/security/revoke-perm",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "security",
+                                "revoke-perm"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "RBAC Core",
+            "item": [
+                {
+                    "name": "01 - List Roles (rbac)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/roles",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "roles"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Create / Update Role (rbac)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"code\": \"{{rbac_test_role_code}}\",\n  \"name\": \"{{rbac_test_role_name}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/roles",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "roles"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Delete Role (rbac)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/roles/{{rbac_test_role_code}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "roles",
+                                "{{rbac_test_role_code}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - List Permissions (rbac)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/perms",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "perms"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - Create Permission (rbac)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"code\": \"{{rbac_test_perm_code}}\",\n  \"name\": \"{{rbac_test_perm_name}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/perms",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "perms"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "06 - Delete Permission (rbac)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/perms/{{rbac_test_perm_code}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "perms",
+                                "{{rbac_test_perm_code}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "07 - Grant Permission to Role (rbac)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"permission\": \"{{rbac_test_perm_code}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/roles/{{rbac_test_role_code}}/grant",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "roles",
+                                "{{rbac_test_role_code}}",
+                                "grant"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "08 - Revoke Permission from Role (rbac)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"permission\": \"{{rbac_test_perm_code}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/roles/{{rbac_test_role_code}}/revoke",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "roles",
+                                "{{rbac_test_role_code}}",
+                                "revoke"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "09 - Create Login User with Role (rbac)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{rbac_test_user_email}}\",\n  \"password\": \"{{rbac_test_user_password}}\",\n  \"name\": \"{{rbac_test_user_name}}\",\n  \"role\": \"{{rbac_test_role_code}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/users",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "users"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "10 - Assign Role to User (rbac)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{rbac_test_user_email}}\",\n  \"role\": \"{{rbac_test_role_code}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/users/assign",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "users",
+                                "assign"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "11 - Unassign Role from User (rbac)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{rbac_test_user_email}}\",\n  \"role\": \"{{rbac_test_role_code}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/users/unassign",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "users",
+                                "unassign"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "12 - Inspect User Roles & Permissions (rbac)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/users/inspect?email={{rbac_test_user_email}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "users",
+                                "inspect"
+                            ],
+                            "query": [
+                                {
+                                    "key": "email",
+                                    "value": "{{rbac_test_user_email}}"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "13 - Reset User Password (rbac)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{rbac_test_user_email}}\",\n  \"password\": \"NewPass#123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/users/reset-password",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "users",
+                                "reset-password"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "14 - Get Session Settings (rbac)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/session/settings",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "session",
+                                "settings"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "15 - Update Session Settings (rbac)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"access_minutes\": 60,\n  \"refresh_days\": 7,\n  \"token_header_type\": \"Bearer\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/session/settings",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "session",
+                                "settings"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "16 - Token Health (rbac)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rbac/token/health",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rbac",
+                                "token",
+                                "health"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:5000",
+            "type": "string"
+        },
+        {
+            "key": "admin_email",
+            "value": "admin@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "admin_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "hr_email",
+            "value": "hr@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "hr_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "manager_email",
+            "value": "manager@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "manager_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "employee_email",
+            "value": "employee@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "employee_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "admin_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "admin_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "admin_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "hr_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "hr_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "hr_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "manager_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "manager_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "manager_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employee_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employee_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employee_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "rbac_test_user_email",
+            "value": "rbac_user1@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "rbac_test_user_password",
+            "value": "StrongPass#123",
+            "type": "string"
+        },
+        {
+            "key": "rbac_test_user_name",
+            "value": "RBAC Demo User",
+            "type": "string"
+        },
+        {
+            "key": "rbac_test_role_code",
+            "value": "demo_role",
+            "type": "string"
+        },
+        {
+            "key": "rbac_test_role_name",
+            "value": "Demo Role",
+            "type": "string"
+        },
+        {
+            "key": "rbac_test_perm_code",
+            "value": "demo.permission",
+            "type": "string"
+        },
+        {
+            "key": "rbac_test_perm_name",
+            "value": "Demo Permission",
+            "type": "string"
+        }
+    ]
+}

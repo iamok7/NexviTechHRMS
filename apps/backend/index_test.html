@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexviTech - Project Proposal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0085CA;
+            --primary-dark: #005f9e;
+            --primary-orange: #FD8112;
+            --accent-gradient: linear-gradient(135deg, #0085CA 0%, #FD8112 100%);
+            --bg-body: #f0f4f8;
+            --bg-card: #ffffff;
+            --text-main: #1a202c;
+            --text-secondary: #718096;
+            --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            --border-radius: 16px;
+        }
+
+        /* ----------------------------------------------------------------- */
+        /* PRINT OPTIMIZATION LOGIC                                          */
+        /* ----------------------------------------------------------------- */
+        @media print {
+            @page {
+                size: A4;
+                margin: 10mm 15mm;
+            }
+
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+
+            .page {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+
+            .no-print { display: none !important; }
+
+            /* Keep Sections Together */
+            .print-group {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                margin-bottom: 20px;
+                display: block;
+            }
+
+            tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+
+            .bento-grid, .payment-steps {
+                display: grid !important;
+                gap: 15px !important;
+                page-break-inside: avoid !important;
+            }
+            .bento-grid { grid-template-columns: repeat(3, 1fr) !important; }
+            .payment-steps { grid-template-columns: repeat(4, 1fr) !important; }
+
+            .bento-card, .total-block, .payment-step {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+                break-inside: avoid !important;
+            }
+            
+            table { box-shadow: none !important; border: 1px solid #ccc !important; }
+        }
+        /* ----------------------------------------------------------------- */
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .page {
+            background: var(--bg-card);
+            padding: 60px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #f7fafc;
+        }
+
+        .logo-section h1 {
+            font-size: 36px;
+            margin: 0;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        .logo-section p {
+            margin: 2px 0 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .client-box { text-align: right; }
+        .client-box h3 { margin: 0; font-size: 20px; font-weight: 700; }
+        .client-box p { margin: 5px 0; color: var(--text-secondary); font-weight: 500; }
+
+        /* Bento Grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .bento-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border-top: 4px solid var(--primary-blue);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bento-card::after {
+            content: ''; position: absolute; right: -20px; bottom: -20px;
+            font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 100px;
+            opacity: 0.05; z-index: 0; color: var(--primary-blue);
+        }
+        
+        .card-speed::after { content: '\f135'; }
+        .card-invest::after { content: '\f3d1'; }
+        .card-tech::after { content: '\f121'; }
+
+        .bento-card.highlight {
+            background: linear-gradient(to bottom right, #fffaf5, #fff);
+            border-top-color: var(--primary-orange);
+        }
+        .bento-card.highlight::after { color: var(--primary-orange); }
+
+        .bento-card h3 {
+            margin: 0 0 15px 0; font-size: 13px; color: var(--text-secondary);
+            text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;
+            position: relative; z-index: 1;
+        }
+
+        .bento-card .value {
+            font-size: 32px; font-weight: 800; color: var(--text-main);
+            line-height: 1.2; position: relative; z-index: 1;
+        }
+        .bento-card .sub-value {
+            font-size: 13px; margin-top: 8px; color: var(--text-secondary);
+            font-weight: 500; position: relative; z-index: 1;
+        }
+
+        /* Section Titles */
+        .section-title {
+            display: flex; align-items: center; margin-bottom: 20px;
+        }
+
+        .section-title i {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+            color: white; width: 42px; height: 42px; display: flex;
+            align-items: center; justify-content: center; border-radius: 12px;
+            margin-right: 18px; font-size: 18px;
+        }
+
+        .section-title h2 { margin: 0; font-size: 24px; font-weight: 700; color: var(--text-main); }
+
+        /* Tables */
+        table {
+            width: 100%; border-collapse: separate; border-spacing: 0;
+            background: #fff; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); border: 1px solid #edf2f7;
+        }
+
+        th {
+            background-color: #f8fafc; color: var(--text-secondary); font-weight: 700;
+            text-transform: uppercase; font-size: 12px; padding: 15px 25px;
+            text-align: left; letter-spacing: 0.5px; border-bottom: 2px solid #edf2f7;
+        }
+
+        td {
+            padding: 15px 25px; border-bottom: 1px solid #edf2f7; vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        .item-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; display: block; }
+        .item-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+        .cost-col {
+            text-align: right; font-weight: 700; font-size: 16px;
+            color: var(--primary-dark); font-feature-settings: "tnum";
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex; align-items: center; padding: 4px 10px;
+            border-radius: 6px; font-size: 11px; font-weight: 700;
+            margin-top: 8px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .badge-blue { background: #ebf8ff; color: var(--primary-blue); }
+        .badge-orange { background: #fffaf0; color: var(--primary-orange); }
+        .badge-purple { background: #f3e8ff; color: #6b21a8; }
+        .badge i { margin-right: 6px; font-size: 10px; }
+
+        .note-tag {
+            font-size: 11px; background:#fff3cd; color: #975a16; padding: 4px 8px;
+            border-radius:4px; margin-top:8px; display:inline-block; font-weight: 600;
+        }
+        
+        .important-note {
+             font-size: 12px; color: #e53e3e; margin-top: 5px; font-weight: 600; font-style: italic;
+        }
+
+        /* Payment Steps Visual */
+        .payment-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .payment-step {
+            background: #fff;
+            border: 1px solid #edf2f7;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .payment-step h4 { margin: 0; color: var(--primary-blue); font-size: 24px; font-weight: 800; }
+        .payment-step span { display: block; font-size: 12px; color: var(--text-secondary); margin-top: 5px; font-weight: 600; text-transform: uppercase;}
+        .payment-step p { font-size: 13px; color: var(--text-main); margin: 10px 0 0 0; font-weight: 500;}
+
+        .step-tag {
+             position: absolute; top: 0; right: 0; background: #edf2f7; 
+             font-size: 10px; padding: 3px 8px; border-bottom-left-radius: 8px; color: #64748b; font-weight: 700;
+        }
+
+        /* Print Group Wrapper */
+        .print-group { margin-top: 40px; }
+        .print-group:first-of-type { margin-top: 10px; }
+
+        /* Total Block */
+        .total-block {
+            background: linear-gradient(145deg, #2d3748, #1a202c);
+            color: white; padding: 40px; border-radius: 20px; margin-top: 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative; overflow: hidden;
+        }
+        
+        .total-block .amount {
+            font-size: 48px; font-weight: 900;
+            background: linear-gradient(90deg, #FF9F1C, #FFBF00);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(255, 159, 28, 0.2);
+        }
+        .total-block .label { font-size: 20px; font-weight: 700; margin-bottom: 5px; color: #e2e8f0; }
+
+        .disclaimer-note {
+            margin-top: 30px; padding: 20px; background-color: #fffaf0;
+            color: #9c4221; border-left: 4px solid var(--primary-orange);
+            border-radius: 8px; font-size: 13px; font-weight: 500;
+        }
+
+        .btn-print {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--primary-blue); color: white; border: none;
+            padding: 16px 32px; border-radius: 50px; font-weight: 700; font-size: 14px;
+            box-shadow: 0 10px 15px -3px rgba(0, 133, 202, 0.4); cursor: pointer; z-index: 100;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="btn-print no-print" onclick="window.print()">
+        <i class="fas fa-file-pdf"></i> Save as PDF
+    </button>
+
+    <div class="container">
+        <div class="page">
+            <header>
+                <div class="logo-section">
+                    <h1>NexviTech</h1>
+                    <p>India Pvt Ltd</p>
+                </div>
+                <div class="client-box">
+                    <h3>Project Proposal</h3>
+                    <p>End-to-End System Development</p>
+                    <p style="font-size:13px; margin-top: 10px;">
+                        <i class="far fa-calendar-alt" style="margin-right: 8px;"></i> December 22, 2025
+                    </p>
+                </div>
+            </header>
+
+            <div class="bento-grid">
+                <div class="bento-card card-speed">
+                    <h3>Rapid Delivery</h3>
+                    <div class="value">&lt; 45 Days</div>
+                    <div class="sub-value">Record Time Deployment</div>
+                </div>
+                
+                <div class="bento-card highlight card-invest">
+                    <h3>Total Investment</h3>
+                    <div class="value">₹16.74<span style="font-size:18px; font-weight: 600;"> Lakhs</span></div>
+                    <div class="sub-value">One-time Deployment</div>
+                </div>
+                
+                <div class="bento-card card-tech">
+                    <h3>Tech Stack</h3>
+                    <div class="value" style="font-size: 26px;">Python + React</div>
+                    <div class="sub-value">Secure AES-256 Architecture</div>
+                </div>
+            </div>
+
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-code"></i>
+                    <h2>1. Software Development</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:65%">Module Description</th>
+                            <th class="cost-col">Investment (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <span class="item-title">Full Stack Application Development</span>
+                                <div class="item-desc">
+                                    <ul style="margin: 10px 0 15px 20px; padding: 0;">
+                                        <li><strong>Frontend:</strong> React JS (Responsive Web Interface)</li>
+                                        <li><strong>Backend:</strong> Python APIs (Scalable Microservices Architecture)</li>
+                                        <li><strong>Database:</strong> Optimized Schema Design & Implementation</li>
+                                    </ul>
+                                    <div class="badge badge-blue">
+                                        <i class="fas fa-shield-alt"></i> Enterprise Security Layer
+                                    </div><br>
+                                    <span style="font-size:12px; color:var(--text-secondary); margin-top: 5px; display: block;">
+                                        Implementing <strong>AES-256 Bit Encryption</strong> for data at rest and <strong>SHA-256 Hashing</strong> for data integrity.
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="cost-col" style="font-size: 20px;">₹11,50,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-tablet-alt"></i>
+                    <h2>2. Hardware Infrastructure</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:45%">Item Description</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th class="cost-col">Total (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <span class="item-title">Samsung Galaxy Tab A9+</span>
+                                <span class="item-desc">Performance Tablets for field operations.</span><br>
+                                <div class="badge badge-orange">
+                                    <i class="fas fa-cog"></i> Specially Tuned & Optimized
+                                </div>
+                            </td>
+                            <td style="font-weight: 600;">10</td>
+                            <td>₹24,999</td>
+                            <td class="cost-col">₹2,49,990</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="item-title">Backup Units (Hot Standby)</span>
+                                <span class="item-desc">Galaxy Tab A9+ (Pre-configured clone).</span>
+                            </td>
+                            <td style="font-weight: 600;">2</td>
+                            <td>₹24,999</td>
+                            <td class="cost-col">₹49,998</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="item-title">Industrial Grade Covers</span>
+                                <span class="item-desc">Heavy-duty rugged protection cases.</span>
+                            </td>
+                            <td style="font-weight: 600;">12</td>
+                            <td>₹1,800</td>
+                            <td class="cost-col">₹21,600</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-wifi"></i>
+                    <h2>3. Network Infrastructure</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:70%">Description</th>
+                            <th class="cost-col">Cost (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <span class="item-title">Wi-Fi Routers & Installation Services</span>
+                                <span class="item-desc">
+                                    Supply of High-Performance Routers (Approx 4-5 units based on site survey), including cabling labor and on-site configuration.
+                                </span><br>
+                                <span class="note-tag">
+                                    <i class="fas fa-info-circle"></i> Note: Internet service lines to be provided by Client.
+                                </span>
+                            </td>
+                            <td class="cost-col">₹45,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-hands-helping"></i>
+                    <h2>4. Professional Services</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:70%">Service</th>
+                            <th class="cost-col">Cost (INR)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <span class="item-title">Hypercare & Staff Training</span>
+                                <span class="item-desc">
+                                    2 Months dedicated post-deployment support and on-site training sessions for operational staff.
+                                </span>
+                            </td>
+                            <td class="cost-col">₹1,58,262</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="item-title">Cloud Hosting Setup</span>
+                                <span class="item-desc">Deployment on Client Infrastructure.</span>
+                            </td>
+                            <td class="cost-col" style="color: #38a169;">₹0.00 <span style="font-size:12px; font-weight: 500;"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-shield-alt"></i>
+                    <h2>5. Annual Maintenance Contract (AMC)</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:70%">Service Scope</th>
+                            <th class="cost-col">Cost (Per Year)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <span class="item-title">Comprehensive AMC Package</span>
+                                <span class="item-desc">
+                                    Includes priority bug fixes, regular security patches, server health monitoring, and technical support.
+                                </span>
+                                <div class="badge badge-purple">
+                                    <i class="fas fa-sync"></i> Renewable Annually
+                                </div><br>
+                                <span class="important-note">
+                                    * Note: Major feature enhancements or new module development are outside this scope and will be charged additionally.
+                                </span>
+                            </td>
+                            <td class="cost-col">₹1,80,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <h2>6. Payment Schedule</h2>
+                </div>
+                <div class="payment-steps">
+                    <div class="payment-step">
+                        <div class="step-tag">Step 1</div>
+                        <h4>30%</h4>
+                        <span>Advance</span>
+                        <p>Project Kickoff</p>
+                    </div>
+                    <div class="payment-step">
+                        <div class="step-tag">Step 2</div>
+                        <h4>40%</h4>
+                        <span>Milestone</span>
+                        <p>Upon UAT Release</p>
+                    </div>
+                    <div class="payment-step">
+                        <div class="step-tag">Step 3</div>
+                        <h4>20%</h4>
+                        <span>Go-Live</span>
+                        <p>Deployment</p>
+                    </div>
+                    <div class="payment-step">
+                        <div class="step-tag">Step 4</div>
+                        <h4>10%</h4>
+                        <span>Completion</span>
+                        <p>After 30 Days</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="print-group">
+                <div class="total-block">
+                    <div>
+                        <div class="label">Total Project Value</div>
+                        <div style="font-size:14px; opacity:0.8; font-weight: 500;">(Hardware + Software + Professional Services)</div>
+                    </div>
+                    <div class="amount">₹16,74,850</div>
+                </div>
+
+                <div class="disclaimer-note">
+                    <strong><i class="fas fa-exclamation-triangle" style="margin-right: 8px;"></i> TERMS:</strong> Prices are exclusive of applicable GST. Hardware warranty is covered directly by the respective manufacturers (Samsung/Router OEMs) according to their standard terms.
+                </div>
+
+                <div style="margin-top: 30px; text-align: center; font-size: 13px; color: var(--text-secondary); font-weight: 500;">
+                    <p>Nexvitech India Pvt Ltd | Confidential Document</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+
+</html>

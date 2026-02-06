@@ -1,0 +1,255 @@
+{
+    "info": {
+        "_postman_id": "leave-balances-and-policies-v1",
+        "name": "Leave Policies & Balances",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. Create Leave Policy (Admin)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"company_id\": 1,\n    \"leave_type_id\": 1,\n    \"year\": 2025,\n    \"entitlement_per_year\": 12,\n    \"accrual_pattern\": \"annual_fixed\",\n    \"carry_forward_max\": 5,\n    \"allow_negative\": true,\n    \"max_negative_balance\": -2\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/leave/policies",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "leave",
+                        "policies"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "2. Generate Balances (Admin)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"company_id\": 1,\n    \"year\": 2025\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/leave/balances/generate",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "leave",
+                        "balances",
+                        "generate"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "3. Get Employee Balances (Admin)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/leave/balances?employee_id={{employee_id}}&year=2025",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "leave",
+                        "balances"
+                    ],
+                    "query": [
+                        {
+                            "key": "employee_id",
+                            "value": "{{employee_id}}"
+                        },
+                        {
+                            "key": "year",
+                            "value": "2025"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "4. My Balances (ESS)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/self/leave/balances?year=2025",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "self",
+                        "leave",
+                        "balances"
+                    ],
+                    "query": [
+                        {
+                            "key": "year",
+                            "value": "2025"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "5. Apply Leave",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"employee_id\": {{employee_id}},\n    \"leave_type_id\": 1,\n    \"start_date\": \"2025-01-15\",\n    \"end_date\": \"2025-01-16\",\n    \"reason\": \"Sick Leave\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/leave/requests",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "leave",
+                        "requests"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "6. Approve Leave (Admin)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/leave/requests/{{leave_request_id}}/approve",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "leave",
+                        "requests",
+                        "{{leave_request_id}}",
+                        "approve"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "7. Generate Monthly Rollup (Check Integration)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"company_id\": 1,\n    \"year\": 2025,\n    \"month\": 1,\n    \"force\": true\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/monthly-rollups/generate",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "monthly-rollups",
+                        "generate"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "employee_id",
+            "value": "1"
+        },
+        {
+            "key": "leave_request_id",
+            "value": "1"
+        }
+    ]
+}

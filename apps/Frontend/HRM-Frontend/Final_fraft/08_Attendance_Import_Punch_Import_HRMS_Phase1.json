@@ -1,0 +1,478 @@
+{
+    "info": {
+        "_postman_id": "00000000-0000-0000-0000-000000000208",
+        "name": "08 - Attendance Import & Punch CSV Import - HRMS Phase 1",
+        "description": "Bulk attendance sheet import jobs + raw punch CSV import. Uses admin_access_token and company_id from previous collections.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "00 - Auth (Local for this Collection)",
+            "item": [
+                {
+                    "name": "01 - Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/healthz",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "healthz"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - Admin Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"admin_access_token\", json.access);",
+                                    "}",
+                                    "if (json && json.refresh) {",
+                                    "  pm.collectionVariables.set(\"admin_refresh_token\", json.refresh);",
+                                    "}",
+                                    "if (json && json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set(\"admin_user_id\", json.user.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "03 - Admin Refresh Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_refresh_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"admin_access_token\", json.access);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - Admin Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Attendance Sheet Import (Monthly Attendance)",
+            "item": [
+                {
+                    "name": "01 - Upload Attendance Sheet (Create Import Job)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "mode",
+                                    "value": "replace",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "file",
+                                    "type": "file",
+                                    "src": [
+                                        "/path/to/attendance_sheet.xlsx"
+                                    ]
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/attendance/import/sheet",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "attendance",
+                                "import",
+                                "sheet"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "if (json && json.data && json.data.id) {",
+                                    "  pm.collectionVariables.set(\"attendance_import_job_id\", json.data.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - List Attendance Import Jobs",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/attendance/import/jobs?company_id={{company_id}}&page=1&limit=20",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "attendance",
+                                "import",
+                                "jobs"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Get Attendance Import Job Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/attendance/import/jobs/{{attendance_import_job_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "attendance",
+                                "import",
+                                "jobs",
+                                "{{attendance_import_job_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Punch CSV Import (Device / Excel Punches)",
+            "item": [
+                {
+                    "name": "01 - Import Punches from CSV (Dry Run)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "file",
+                                    "type": "file",
+                                    "src": [
+                                        "/path/to/punches.csv"
+                                    ]
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/attendance/punches/import?mode=dry&on_duplicate=skip&recompute=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "attendance",
+                                "punches",
+                                "import"
+                            ],
+                            "query": [
+                                {
+                                    "key": "mode",
+                                    "value": "dry"
+                                },
+                                {
+                                    "key": "on_duplicate",
+                                    "value": "skip"
+                                },
+                                {
+                                    "key": "recompute",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Import Punches from CSV (Commit)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "file",
+                                    "type": "file",
+                                    "src": [
+                                        "/path/to/punches.csv"
+                                    ]
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/attendance/punches/import?mode=commit&on_duplicate=skip&recompute=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "attendance",
+                                "punches",
+                                "import"
+                            ],
+                            "query": [
+                                {
+                                    "key": "mode",
+                                    "value": "commit"
+                                },
+                                {
+                                    "key": "on_duplicate",
+                                    "value": "skip"
+                                },
+                                {
+                                    "key": "recompute",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:5000",
+            "type": "string"
+        },
+        {
+            "key": "admin_email",
+            "value": "admin@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "admin_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "admin_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "admin_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "admin_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "company_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "attendance_import_job_id",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}

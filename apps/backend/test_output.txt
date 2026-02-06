@@ -1,0 +1,69 @@
+﻿.\.venv\Scripts\python.exe 
+: C:\Users\omkar\Desktop\HRM
+S\apps\backend\.venv\lib\sit
+e-packages\flask_sqlalchemy\
+model.py:22: SAWarning: 
+relationship 
+'PayRunItemLine.item' will 
+copy column 
+pay_run_items.id to column 
+pay_run_item_lines.item_id, 
+which conflicts with 
+relationship(s): 
+'PayRunItem.lines' (copies 
+pay_run_items.id to pay_run_
+item_lines.item_id). If 
+this is not the intention, 
+consider if these 
+relationships should be 
+linked with back_populates, 
+or if viewonly=True should 
+be applied to one or more 
+if they are read-only. For 
+the less common case that 
+foreign key constraints are 
+partially overlapping, the 
+orm.foreign() annotation 
+can be used to isolate the 
+columns that should be 
+written towards.   To 
+silence this warning, add 
+the parameter 
+'overlaps="lines"' to the 
+'PayRunItemLine.item' 
+relationship. (Background 
+on this warning at: https://
+sqlalche.me/e/20/qzyx) 
+(This warning originated 
+from the 
+`configure_mappers()` 
+process, which was invoked 
+automatically in response 
+to a user-initiated 
+operation.)
+At line:1 char:1
++ 
+.\.venv\Scripts\python.exe 
+test_calendar.py 2>&1 | 
+Out-File -Encoding ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (C:\Us  
+  ers\omkar\...ted operat   
+ ion.):String) [], Remot    
+eException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+  return cls.query_class(
+Employee: BHIMSINGH DIWANSINGH MAHALE (ID: 155)
+
+Date: 2025-12-15
+Status: NoShift
+Is Weekly Off: False
+Is Holiday: False
+Is Leave: False
+Punches: [{'id': 7063, 'company_id': 2, 'employee_id': 155, 'ts': '2025-12-15T09:00:00', 'direction': 'in', 'method': 'excel', 'device_id': None, 'lat': None, 'lon': None, 'accuracy_m': None, 'photo_url': None, 'face_score': None, 'note': 'Seeded from Excel', 'source_meta': None, 'created_at': '2026-01-16T14:23:12.566764', 'updated_at': '2026-01-16T15:11:28.094462', 'kind': 'in', 'source': 'excel'}, {'id': 7064, 'company_id': 2, 'employee_id': 155, 'ts': '2025-12-15T18:00:00', 'direction': 'out', 'method': 'excel', 'device_id': None, 'lat': None, 'lon': None, 'accuracy_m': None, 'photo_url': None, 'face_score': None, 'note': 'Seeded from Excel', 'source_meta': None, 'created_at': '2026-01-16T14:23:12.566764', 'updated_at': '2026-01-16T15:11:28.094462', 'kind': 'out', 'source': 'excel'}]
+
+Full day_data keys: ['date', 'weekday', 'status', 'is_weekly_off', 'is_holiday', 'holiday_name', 'is_leave', 'leave_type', 'shift', 'punches']

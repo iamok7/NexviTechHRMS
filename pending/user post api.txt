@@ -1,0 +1,15 @@
+user post api ✅
+forgot pass 
+user id and pass provide -- email access ✅
+session time adjuster -- api post ✅
+token health -- api get ✅
+
+all get-api count -- api for dashboard 
+
+
+
+HR and manager admin creation forms -- api post ✅
+
+
+get api for manager roles , hr roles  all available id's as hr, manager -- different api for each get req
+

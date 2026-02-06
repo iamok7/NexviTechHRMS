@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "HRMS RBAC + User Create (with Assign/Unassign)",
+    "_postman_id": "b8f1f1c3-1111-2222-3333-444455556666",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Login to get JWT → seed defaults → create users with roles → assign/unassign roles to users."
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000" },
+    { "key": "admin_email", "value": "admin@demo.local" },
+    { "key": "admin_password", "value": "4445" },
+    { "key": "token", "value": "" },
+
+    { "key": "emp_email", "value": "emp1@demo.local" },
+    { "key": "mgr_email", "value": "mgr1@demo.local" },
+    { "key": "hr_email",  "value": "hr1@demo.local"  },
+    { "key": "adm_email", "value": "adm1@demo.local" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth (get JWT)",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let body={}; try{body=pm.response.json()}catch(e){}",
+                  "const t = body.access || body?.data?.access || body.access_token || body?.data?.access_token || body.token || body?.data?.token;",
+                  "if(t){ pm.collectionVariables.set('token', t); pm.test('Saved token', ()=>pm.expect(t.length).to.be.above(10)); }",
+                  "else { console.log('No token found in response:', body); pm.test('Token not captured', ()=>false); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api","v1","auth","login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/simple-login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let body={}; try{body=pm.response.json()}catch(e){}",
+                  "const t = body.access || body?.data?.access || body.access_token || body?.data?.access_token || body.token || body?.data?.token;",
+                  "if(t){ pm.collectionVariables.set('token', t); pm.test('Saved token', ()=>pm.expect(t.length).to.be.above(10)); }",
+                  "else { console.log('No token found in response:', body); pm.test('Token not captured', ()=>false); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/auth/simple-login", "host": ["{{base_url}}"], "path": ["api","v1","auth","simple-login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "RBAC seed + lists",
+      "item": [
+        {
+          "name": "POST /api/v1/rbac/ensure-defaults",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/rbac/ensure-defaults", "host": ["{{base_url}}"], "path": ["api","v1","rbac","ensure-defaults"] }
+          }
+        },
+        {
+          "name": "GET /api/v1/rbac/roles",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/v1/rbac/roles", "host": ["{{base_url}}"], "path": ["api","v1","rbac","roles"] }
+          }
+        },
+        {
+          "name": "GET /api/v1/rbac/perms",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/v1/rbac/perms", "host": ["{{base_url}}"], "path": ["api","v1","rbac","perms"] }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Create Users (email+password + role)",
+      "item": [
+        {
+          "name": "POST /api/v1/rbac/users  (employee)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/rbac/users", "host": ["{{base_url}}"], "path": ["api","v1","rbac","users"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emp_email}}\",\n  \"password\": \"Emp#1234\",\n  \"name\": \"Emp One\",\n  \"role\": \"employee\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/rbac/users  (manager)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/rbac/users", "host": ["{{base_url}}"], "path": ["api","v1","rbac","users"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{mgr_email}}\",\n  \"password\": \"Mgr#1234\",\n  \"name\": \"Manager One\",\n  \"role\": \"manager\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/rbac/users  (hr)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/rbac/users", "host": ["{{base_url}}"], "path": ["api","v1","rbac","users"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{hr_email}}\",\n  \"password\": \"Hr#1234\",\n  \"name\": \"HR One\",\n  \"role\": \"hr\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/rbac/users  (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/rbac/users", "host": ["{{base_url}}"], "path": ["api","v1","rbac","users"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adm_email}}\",\n  \"password\": \"Adm#1234\",\n  \"name\": \"Admin One\",\n  \"role\": \"admin\"\n}"
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "User Role Ops",
+      "item": [
+        {
+          "name": "POST /api/v1/rbac/users/assign (by email)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/rbac/users/assign", "host": ["{{base_url}}"], "path": ["api","v1","rbac","users","assign"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emp_email}}\",\n  \"role\": \"manager\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/rbac/users/unassign (by email)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/rbac/users/unassign", "host": ["{{base_url}}"], "path": ["api","v1","rbac","users","unassign"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emp_email}}\",\n  \"role\": \"manager\"\n}"
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Role/Perm Ops (optional)",
+      "item": [
+        {
+          "name": "POST /api/v1/rbac/perms  (create payroll.read)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/rbac/perms", "host": ["{{base_url}}"], "path": ["api","v1","rbac","perms"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"payroll.read\",\n  \"name\": \"Read Payroll\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/rbac/roles/auditor/grant  (grant payroll.read)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/rbac/roles/auditor/grant", "host": ["{{base_url}}"], "path": ["api","v1","rbac","roles","auditor","grant"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permission\": \"payroll.read\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

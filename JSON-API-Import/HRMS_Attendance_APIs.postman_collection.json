@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "HRMS \u2013 Attendance APIs",
+    "_postman_id": "2f3a4a3a-hrms-attendance-20251013113624",
+    "description": "Postman collection for Attendance import & views (daily/org & self).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth \u2013 Login (get JWT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"admin\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Attendance \u2013 Import (CSV/XLSX)",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{authToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/employees/attendance/import",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "employees",
+            "attendance",
+            "import"
+          ]
+        },
+        "description": "Upload a CSV/XLSX with columns: employee_code/email/employee_id, date (YYYY-MM-DD), in_time, out_time."
+      },
+      "response": []
+    },
+    {
+      "name": "Attendance \u2013 Daily (Org/Team View)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{authToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/employees/attendance/daily?date=2025-10-10&include_absent=true&company_id=&department_id=&location_id=&q=&page=1&size=20",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "employees",
+            "attendance",
+            "daily"
+          ],
+          "query": [
+            {
+              "key": "date",
+              "value": "2025-10-10",
+              "description": "YYYY-MM-DD (required)"
+            },
+            {
+              "key": "include_absent",
+              "value": "true",
+              "description": "true|false"
+            },
+            {
+              "key": "company_id",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "department_id",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "location_id",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "q",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "size",
+              "value": "20"
+            }
+          ]
+        },
+        "description": "Shows present/absent for the day. Roles: admin/hr/manager. Perm: attendance.read."
+      },
+      "response": []
+    },
+    {
+      "name": "Attendance \u2013 Me (Employee Self View)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{authToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/employees/attendance/me?date=2025-10-10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "employees",
+            "attendance",
+            "me"
+          ],
+          "query": [
+            {
+              "key": "date",
+              "value": "2025-10-10",
+              "description": "Optional; defaults to today"
+            }
+          ]
+        },
+        "description": "Employee can view their own attendance for a date. Role: employee. Perm: attendance.read."
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// If you stored the token in an environment variable, copy it into the collection variable automatically.",
+          "if (!pm.collectionVariables.get('authToken') && pm.environment.get('authToken')) {",
+          "  pm.collectionVariables.set('authToken', pm.environment.get('authToken'));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000/api/v1"
+    },
+    {
+      "key": "authToken",
+      "value": ""
+    }
+  ]
+}

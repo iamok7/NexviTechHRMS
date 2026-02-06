@@ -1,0 +1,27 @@
+employee_id,ts,kind,source,note
+1,2025-09-15 09:10:00,in,device,kiosk-01
+1,2025-09-15 18:05:00,out,device,kiosk-01
+2,2025-09-15 08:55:15,in,device,kiosk-02
+2,2025-09-15 17:45:30,out,device,kiosk-02
+3,2025-09-15 09:02:45,in,device,kiosk-01
+3,2025-09-15 18:15:10,out,device,kiosk-01
+4,2025-09-15 09:30:00,in,manual,admin_correction
+4,2025-09-15 18:30:00,out,manual,admin_correction
+5,2025-09-15 08:48:22,in,device,kiosk-02
+5,2025-09-15 17:58:05,out,device,kiosk-02
+1,2025-09-14 09:08:00,in,device,kiosk-01
+1,2025-09-14 18:12:00,out,device,kiosk-01
+2,2025-09-14 08:59:10,in,device,kiosk-02
+2,2025-09-14 17:30:00,out,device,kiosk-02
+6,2025-09-15 10:05:00,in,device,kiosk-03
+6,2025-09-15 19:01:00,out,device,kiosk-03
+7,2025-09-15 09:00:05,in,device,kiosk-01
+7,2025-09-15 12:30:00,out,manual,early_leave
+7,2025-09-15 13:30:00,in,manual,back_from_break
+7,2025-09-15 18:00:45,out,device,kiosk-01
+8,2025-09-15 09:15:21,in,device,kiosk-02
+8,2025-09-15 18:20:11,out,device,kiosk-02
+9,2025-09-14 09:03:00,in,manual,forgot_card
+9,2025-09-14 18:04:00,out,device,kiosk-01
+10,2025-09-15 09:00:00,in,device,kiosk-03
+10,2025-09-15 17:55:00,out,device,kiosk-03

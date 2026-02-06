@@ -1,0 +1,166 @@
+{
+    "info": {
+        "_postman_id": "statutory-compliances-v1",
+        "name": "Statutory Compliances",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Generate Compliances",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"force\": true\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/generate",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "compliances",
+                        "pay-runs",
+                        "{{pay_run_id}}",
+                        "generate"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Get PF Contributions",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/pf",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "compliances",
+                        "pay-runs",
+                        "{{pay_run_id}}",
+                        "pf"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Get ESIC Contributions",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/esic",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "compliances",
+                        "pay-runs",
+                        "{{pay_run_id}}",
+                        "esic"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Get PT Contributions",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/pt",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "compliances",
+                        "pay-runs",
+                        "{{pay_run_id}}",
+                        "pt"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Lock Compliances",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/lock",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "compliances",
+                        "pay-runs",
+                        "{{pay_run_id}}",
+                        "lock"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "pay_run_id",
+            "value": "1"
+        }
+    ]
+}

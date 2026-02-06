@@ -1,0 +1,96 @@
+c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\flask_sqlalchemy\model.py:22: SAWarning: relationship 'PayRunItemLine.item' will copy column pay_run_items.id to column pay_run_item_lines.item_id, which conflicts with relationship(s): 'PayRunItem.lines' (copies pay_run_items.id to pay_run_item_lines.item_id). If this is not the intention, consider if these relationships should be linked with back_populates, or if viewonly=True should be applied to one or more if they are read-only. For the less common case that foreign key constraints are partially overlapping, the orm.foreign() annotation can be used to isolate the columns that should be written towards.   To silence this warning, add the parameter 'overlaps="lines"' to the 'PayRunItemLine.item' relationship. (Background on this warning at: https://sqlalche.me/e/20/qzyx) (This warning originated from the `configure_mappers()` process, which was invoked automatically in response to a user-initiated operation.)
+  return cls.query_class(
+c:\Users\omkar\Desktop\HRMS\apps\backend\diagnose_payrun_35.py:23: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+  run = PayRun.query.get(RUN_ID)
+c:\Users\omkar\Desktop\HRMS\apps\backend\diagnose_payrun_35.py:31: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+  cycle = PayCycle.query.get(run.cycle_id)
+Traceback (most recent call last):
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\engine\default.py", line 941, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.ForeignKeyViolation: insert or update on table "attendance_monthly_rollups" violates foreign key constraint "attendance_monthly_rollups_generated_by_fkey"
+DETAIL:  Key (generated_by)=(1) is not present in table "users".
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\diagnose_payrun_35.py", line 75, in <module>
+    result = generate_monthly_rollups(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\hrms_api\services\attendance_monthly_rollup_service.py", line 143, in generate_monthly_rollups
+    db.session.commit()
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\scoping.py", line 597, in commit
+    return self._proxied.commit()
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\session.py", line 2028, in commit
+    trans.commit(_to_root=True)
+  File "<string>", line 2, in commit
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\state_changes.py", line 139, in _go
+    ret_value = fn(self, *arg, **kw)
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\session.py", line 1313, in commit
+    self._prepare_impl()
+  File "<string>", line 2, in _prepare_impl
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\state_changes.py", line 139, in _go
+    ret_value = fn(self, *arg, **kw)
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\session.py", line 1288, in _prepare_impl
+    self.session.flush()
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\session.py", line 4352, in flush
+    self._flush(objects)
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\session.py", line 4487, in _flush
+    with util.safe_reraise():
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\session.py", line 4448, in _flush
+    flush_context.execute()
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\unitofwork.py", line 466, in execute
+    rec.execute(self)
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\unitofwork.py", line 642, in execute
+    util.preloaded.orm_persistence.save_obj(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\persistence.py", line 93, in save_obj
+    _emit_insert_statements(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\orm\persistence.py", line 1233, in _emit_insert_statements
+    result = connection.execute(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\engine\base.py", line 1418, in execute
+    return meth(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\sql\elements.py", line 515, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\engine\base.py", line 1640, in _execute_clauseelement
+    ret = self._execute_context(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\engine\base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\engine\base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\engine\base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "c:\Users\omkar\Desktop\HRMS\apps\backend\.venv\lib\site-packages\sqlalchemy\engine\default.py", line 941, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.IntegrityError: (psycopg2.errors.ForeignKeyViolation) insert or update on table "attendance_monthly_rollups" violates foreign key constraint "attendance_monthly_rollups_generated_by_fkey"
+DETAIL:  Key (generated_by)=(1) is not present in table "users".
+
+[SQL: INSERT INTO attendance_monthly_rollups (company_id, employee_id, year, month, present_days, weekly_off_days, holiday_days, leave_paid_days, leave_unpaid_days, absent_days, lop_days, paid_days, total_work_minutes, expected_work_minutes, overtime_minutes, late_minutes, early_exit_minutes, status, generated_at, generated_by, locked_at, notes, raw_stats) VALUES (%(company_id)s, %(employee_id)s, %(year)s, %(month)s, %(present_days)s, %(weekly_off_days)s, %(holiday_days)s, %(leave_paid_days)s, %(leave_unpaid_days)s, %(absent_days)s, %(lop_days)s, %(paid_days)s, %(total_work_minutes)s, %(expected_work_minutes)s, %(overtime_minutes)s, %(late_minutes)s, %(early_exit_minutes)s, %(status)s, %(generated_at)s, %(generated_by)s, %(locked_at)s, %(notes)s, %(raw_stats)s::JSONB) RETURNING attendance_monthly_rollups.id]
+[parameters: {'company_id': 17, 'employee_id': 312, 'year': 2025, 'month': 12, 'present_days': 0.0, 'weekly_off_days': 0.0, 'holiday_days': 0.0, 'leave_paid_days': 0.0, 'leave_unpaid_days': 0.0, 'absent_days': 31.0, 'lop_days': 31.0, 'paid_days': 0, 'total_work_minutes': 0, 'expected_work_minutes': 16740, 'overtime_minutes': 0, 'late_minutes': 0, 'early_exit_minutes': 0, 'status': 'draft', 'generated_at': datetime.datetime(2026, 2, 4, 13, 52, 14, 157088), 'generated_by': 1, 'locked_at': None, 'notes': None, 'raw_stats': '{"2025-12-01": {"status": "Absent", "work_mins": 0, "ot_mins": 0, "source": "computed"}, "2025-12-02": {"status": "Absent", "work_mins": 0, "ot_mins" ... (2430 characters truncated) ... Absent", "work_mins": 0, "ot_mins": 0, "source": "computed"}, "2025-12-31": {"status": "Absent", "work_mins": 0, "ot_mins": 0, "source": "computed"}}'}]
+(Background on this error at: https://sqlalche.me/e/20/gkpj)
+>>> Registering employee_import blueprint...
+Loading employee_import blueprint module...
+>>> employee_import blueprint registered successfully.
+--- Diagnosing Pay Run 35 ---
+Run Details: Year=2025, Month=12, Company=17
+Cycle ID: 13
+Cycle Scope -> Company: 17, Client: 16, Dept: 43, Desig: None
+
+--- Checking Eligible Employees for Scope ---
+Total Eligible Employees in DB matching Scope: 1
+
+--- Checking Existing Attendance Rollups ---
+Total Rollups for 2025-12: 0
+Rollups matching Cycle Scope: 0
+
+--- Attempting Manual Generation ---
+Generation Failed: (psycopg2.errors.ForeignKeyViolation) insert or update on table "attendance_monthly_rollups" violates foreign key constraint "attendance_monthly_rollups_generated_by_fkey"
+DETAIL:  Key (generated_by)=(1) is not present in table "users".
+
+[SQL: INSERT INTO attendance_monthly_rollups (company_id, employee_id, year, month, present_days, weekly_off_days, holiday_days, leave_paid_days, leave_unpaid_days, absent_days, lop_days, paid_days, total_work_minutes, expected_work_minutes, overtime_minutes, late_minutes, early_exit_minutes, status, generated_at, generated_by, locked_at, notes, raw_stats) VALUES (%(company_id)s, %(employee_id)s, %(year)s, %(month)s, %(present_days)s, %(weekly_off_days)s, %(holiday_days)s, %(leave_paid_days)s, %(leave_unpaid_days)s, %(absent_days)s, %(lop_days)s, %(paid_days)s, %(total_work_minutes)s, %(expected_work_minutes)s, %(overtime_minutes)s, %(late_minutes)s, %(early_exit_minutes)s, %(status)s, %(generated_at)s, %(generated_by)s, %(locked_at)s, %(notes)s, %(raw_stats)s::JSONB) RETURNING attendance_monthly_rollups.id]
+[parameters: {'company_id': 17, 'employee_id': 312, 'year': 2025, 'month': 12, 'present_days': 0.0, 'weekly_off_days': 0.0, 'holiday_days': 0.0, 'leave_paid_days': 0.0, 'leave_unpaid_days': 0.0, 'absent_days': 31.0, 'lop_days': 31.0, 'paid_days': 0, 'total_work_minutes': 0, 'expected_work_minutes': 16740, 'overtime_minutes': 0, 'late_minutes': 0, 'early_exit_minutes': 0, 'status': 'draft', 'generated_at': datetime.datetime(2026, 2, 4, 13, 52, 14, 157088), 'generated_by': 1, 'locked_at': None, 'notes': None, 'raw_stats': '{"2025-12-01": {"status": "Absent", "work_mins": 0, "ot_mins": 0, "source": "computed"}, "2025-12-02": {"status": "Absent", "work_mins": 0, "ot_mins" ... (2430 characters truncated) ... Absent", "work_mins": 0, "ot_mins": 0, "source": "computed"}, "2025-12-31": {"status": "Absent", "work_mins": 0, "ot_mins": 0, "source": "computed"}}'}]
+(Background on this error at: https://sqlalche.me/e/20/gkpj)

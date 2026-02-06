@@ -1,0 +1,145 @@
+{
+  "info": {
+    "name": "HRMS – Attendance (Bearer + /api/v1)",
+    "_postman_id": "hrms-attendance-static-001",
+    "description": "Ready-to-run: collection-level Bearer {{authToken}}, /api/v1 base, Login saves token into collection variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000/api/v1" },
+    { "key": "authToken", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{authToken}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (get JWT & save token)",
+          "request": {
+            "auth": { "type": "inherit" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth","login"]
+            },
+            "description": "Logs in; Test script saves access_token to collection variable {{authToken}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login responded', () => pm.response.to.be.ok);",
+                  "let j={}; try { j = pm.response.json(); } catch(e) {}",
+                  "if (j && j.access_token) {",
+                  "  pm.collectionVariables.set('authToken', j.access_token);",
+                  "  pm.test('Saved authToken to collection', () => pm.collectionVariables.get('authToken').length > 10);",
+                  "} else {",
+                  "  pm.test('Login returned token', () => false);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Who am I (verify token)",
+          "request": {
+            "auth": { "type": "inherit" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth","me"]
+            },
+            "description": "Checks that Authorization: Bearer {{authToken}} is applied from collection."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        {
+          "name": "Import – CSV/XLSX",
+          "request": {
+            "auth": { "type": "inherit" },
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "Attach exactly one CSV/XLSX per call. Day schema: employee_code|email|employee_id, date (YYYY-MM-DD), in_time, out_time."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employees/attendance/import",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees","attendance","import"]
+            },
+            "description": "Requires role admin/hr and perm attendance.import."
+          },
+          "response": []
+        },
+        {
+          "name": "Daily – Org/Team view",
+          "request": {
+            "auth": { "type": "inherit" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employees/attendance/daily?date=2025-10-10&include_absent=true&page=1&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees","attendance","daily"],
+              "query": [
+                { "key": "date", "value": "2025-10-10", "description": "YYYY-MM-DD" },
+                { "key": "include_absent", "value": "true" },
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "20" }
+              ]
+            },
+            "description": "Requires role admin/hr/manager and perm attendance.read."
+          },
+          "response": []
+        },
+        {
+          "name": "Me – Self attendance (by date)",
+          "request": {
+            "auth": { "type": "inherit" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employees/attendance/me?date=2025-10-10",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees","attendance","me"],
+              "query": [
+                { "key": "date", "value": "2025-10-10", "description": "Optional; defaults to today" }
+              ]
+            },
+            "description": "Requires role employee and perm attendance.read."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

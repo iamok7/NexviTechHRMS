@@ -1,0 +1,1018 @@
+{
+    "info": {
+        "_postman_id": "00000000-0000-0000-0000-000000000212",
+        "name": "12 - Payroll Runs & Payslips - HRMS Phase 1",
+        "description": "Core payroll run (admin), pay run calculation, payslip generation (admin), self-service payslip APIs, and pay cycle master. Uses admin_access_token and emp_access_token (token variable names unchanged).",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "00 - Auth (Admin + Employee)",
+            "item": [
+                {
+                    "name": "01 - Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/healthz",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "healthz"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - Admin Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"admin_access_token\", json.access);",
+                                    "}",
+                                    "if (json && json.refresh) {",
+                                    "  pm.collectionVariables.set(\"admin_refresh_token\", json.refresh);",
+                                    "}",
+                                    "if (json && json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set(\"admin_user_id\", json.user.id.toString());",
+                                    "}",
+                                    "if (json && json.user && json.user.company_id) {",
+                                    "  pm.collectionVariables.set(\"company_id\", json.user.company_id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "03 - Admin Refresh Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_refresh_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"admin_access_token\", json.access);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - Admin Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - Employee Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{emp_email}}\",\n  \"password\": \"{{emp_password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "  pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "",
+                                    "if (json && json.access) {",
+                                    "  pm.collectionVariables.set(\"emp_access_token\", json.access);",
+                                    "}",
+                                    "if (json && json.refresh) {",
+                                    "  pm.collectionVariables.set(\"emp_refresh_token\", json.refresh);",
+                                    "}",
+                                    "if (json && json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set(\"emp_user_id\", json.user.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "06 - Employee Me (capture emp_employee_id)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "if (json && json.data) {",
+                                    "  const d = json.data;",
+                                    "  if (d.employee_id) {",
+                                    "    pm.collectionVariables.set(\"emp_employee_id\", d.employee_id.toString());",
+                                    "  }",
+                                    "  if (d.employee && d.employee.id) {",
+                                    "    pm.collectionVariables.set(\"emp_employee_id\", d.employee.id.toString());",
+                                    "  }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Pay Cycles (Master)",
+            "item": [
+                {
+                    "name": "01 - Create Pay Cycle",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"company_id\": {{company_id}},\n  \"name\": \"Monthly Cycle\",\n  \"code\": \"M1\",\n  \"period_type\": \"monthly\",\n  \"period_anchor_day\": 1,\n  \"payday_rule\": {\"type\": \"end_of_month\"},\n  \"timezone\": \"Asia/Kolkata\",\n  \"active\": true,\n  \"effective_from\": \"2025-01-01\",\n  \"effective_to\": null,\n  \"priority\": 100\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-cycles",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-cycles"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "if (json && json.data && json.data.id) {",
+                                    "  pm.collectionVariables.set(\"pay_cycle_id\", json.data.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - List Pay Cycles",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-cycles?company_id={{company_id}}&active=true",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-cycles"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "active",
+                                    "value": "true"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Get Pay Cycle",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-cycles/{{pay_cycle_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-cycles",
+                                "{{pay_cycle_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - Update Pay Cycle",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Monthly Cycle Updated\",\n  \"priority\": 90,\n  \"active\": true\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-cycles/{{pay_cycle_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-cycles",
+                                "{{pay_cycle_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Payroll Runs (Admin)",
+            "item": [
+                {
+                    "name": "01 - Create Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"company_id\": {{company_id}},\n  \"year\": {{year}},\n  \"month\": {{month}},\n  \"pay_cycle_id\": {{pay_cycle_id}},\n  \"run_name\": \"{{year}}-{{month}} Main Run\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "if (json && json.data && json.data.id) {",
+                                    "  pm.collectionVariables.set(\"pay_run_id\", json.data.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - List Pay Runs (by company/year/month)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs?company_id={{company_id}}&year={{year}}&month={{month}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "year",
+                                    "value": "{{year}}"
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "{{month}}"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Get Pay Run Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - Calculate Pay Run Items",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"force\": false\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/calculate",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "calculate"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - List Pay Run Items",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/items",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "items"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "06 - Approve Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/approve",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "approve"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "07 - Lock Pay Run (finalize)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/lock",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "lock"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "08 - Unlock Pay Run (admin override)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/unlock",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "unlock"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Payroll Payslips (Admin)",
+            "item": [
+                {
+                    "name": "01 - Generate Payslips for Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"force\": false\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/payslips/pay-runs/{{pay_run_id}}/generate",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payslips",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "generate"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - List Payslips for Pay Run",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/payslips/pay-runs/{{pay_run_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payslips",
+                                "pay-runs",
+                                "{{pay_run_id}}"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) {}",
+                                    "if (json && json.data && Array.isArray(json.data) && json.data.length > 0 && json.data[0].id) {",
+                                    "  pm.collectionVariables.set(\"payslip_id\", json.data[0].id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "03 - Get Payslip by ID (Admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/payslips/{{payslip_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payslips",
+                                "{{payslip_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Self Payslips (ESS)",
+            "item": [
+                {
+                    "name": "01 - List My Payslips",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/payslips",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "payslips"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - List My Payslips by Month",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/payslips/by-month?year={{year}}&month={{month}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "payslips",
+                                "by-month"
+                            ],
+                            "query": [
+                                {
+                                    "key": "year",
+                                    "value": "{{year}}"
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "{{month}}"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Download My Payslip PDF",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/payslips/{{payslip_id}}/download",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "payslips",
+                                "{{payslip_id}}",
+                                "download"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:5000",
+            "type": "string"
+        },
+        {
+            "key": "admin_email",
+            "value": "admin@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "admin_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "admin_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "admin_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "admin_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "emp_email",
+            "value": "employee1@demo.local",
+            "type": "string"
+        },
+        {
+            "key": "emp_password",
+            "value": "4445",
+            "type": "string"
+        },
+        {
+            "key": "emp_access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "emp_refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "emp_user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "emp_employee_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "company_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "pay_cycle_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "pay_run_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "payslip_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "year",
+            "value": "2025",
+            "type": "string"
+        },
+        {
+            "key": "month",
+            "value": "1",
+            "type": "string"
+        }
+    ]
+}

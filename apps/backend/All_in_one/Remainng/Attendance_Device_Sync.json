@@ -1,0 +1,158 @@
+{
+    "info": {
+        "_postman_id": "attendance-device-sync-v1",
+        "name": "Attendance Device Sync",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Create Device (Biometric)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"company_id\": 1,\n  \"name\": \"Main Gate Biometric\",\n  \"code\": \"BIO_MAIN_01\",\n  \"device_type\": \"biometric\",\n  \"timezone\": \"Asia/Kolkata\",\n  \"is_active\": true\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/devices",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "devices"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "List Devices",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/devices?company_id=1&device_type=biometric",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "devices"
+                    ],
+                    "query": [
+                        {
+                            "key": "company_id",
+                            "value": "1"
+                        },
+                        {
+                            "key": "device_type",
+                            "value": "biometric"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Map Device User to Employee",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"device_user_id\": \"123\",\n  \"employee_id\": 1\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/devices/{{device_id}}/users",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "devices",
+                        "{{device_id}}",
+                        "users"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Bulk Punches from Device",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"events\": [\n    {\n      \"device_user_id\": \"123\",\n      \"timestamp\": \"2025-01-05T09:15:00\",\n      \"direction\": \"in\"\n    },\n    {\n      \"device_user_id\": \"123\",\n      \"timestamp\": \"2025-01-05T18:05:00\",\n      \"direction\": \"out\"\n    }\n  ]\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/devices/BIO_MAIN_01/punches/bulk",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "devices",
+                        "BIO_MAIN_01",
+                        "punches",
+                        "bulk"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "device_id",
+            "value": "1"
+        }
+    ]
+}

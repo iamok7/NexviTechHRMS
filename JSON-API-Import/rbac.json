@@ -1,0 +1,197 @@
+{
+  "info": {
+    "name": "HRMS RBAC API",
+    "_postman_id": "9e2f2c8b-aaaa-bbbb-cccc-1234567890ab",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000" },
+    { "key": "email", "value": "admin@demo.local" },
+    { "key": "password", "value": "4445" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth: Login (try both if needed)",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let body;",
+                  "try { body = pm.response.json(); } catch(e) { body = {}; }",
+                  "let t = body?.data?.access_token || body?.access_token || body?.token || body?.data?.token;",
+                  "if (t) { pm.collectionVariables.set('token', t); pm.test('Saved token', () => pm.expect(t.length).to.be.above(10)); }",
+                  "else { pm.test('Token not found in response', () => false); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api","v1","auth","login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/simple-login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let body;",
+                  "try { body = pm.response.json(); } catch(e) { body = {}; }",
+                  "let t = body?.data?.access_token || body?.access_token || body?.token || body?.data?.token;",
+                  "if (t) { pm.collectionVariables.set('token', t); pm.test('Saved token', () => pm.expect(t.length).to.be.above(10)); }",
+                  "else { pm.test('Token not found in response', () => false); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/auth/simple-login", "host": ["{{base_url}}"], "path": ["api","v1","auth","simple-login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "RBAC: Ensure Defaults",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/ensure-defaults", "host": ["{{base_url}}"], "path": ["api","v1","rbac","ensure-defaults"] }
+      }
+    },
+
+    {
+      "name": "RBAC: List Roles",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/roles", "host": ["{{base_url}}"], "path": ["api","v1","rbac","roles"] }
+      }
+    },
+
+    {
+      "name": "RBAC: List Perms",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/perms", "host": ["{{base_url}}"], "path": ["api","v1","rbac","perms"] }
+      }
+    },
+
+    {
+      "name": "RBAC: Create Role (auditor)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/roles", "host": ["{{base_url}}"], "path": ["api","v1","rbac","roles"] },
+        "body": { "mode": "raw", "raw": "{\n  \"code\": \"auditor\",\n  \"name\": \"Auditor\"\n}" }
+      }
+    },
+
+    {
+      "name": "RBAC: Create Perm (payroll.read)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/perms", "host": ["{{base_url}}"], "path": ["api","v1","rbac","perms"] },
+        "body": { "mode": "raw", "raw": "{\n  \"code\": \"payroll.read\",\n  \"name\": \"Read Payroll\"\n}" }
+      }
+    },
+
+    {
+      "name": "RBAC: Grant payroll.read to role auditor",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/roles/auditor/grant", "host": ["{{base_url}}"], "path": ["api","v1","rbac","roles","auditor","grant"] },
+        "body": { "mode": "raw", "raw": "{\n  \"permission\": \"payroll.read\"\n}" }
+      }
+    },
+
+    {
+      "name": "RBAC: Assign role auditor to user (emp@demo.local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/users/assign", "host": ["{{base_url}}"], "path": ["api","v1","rbac","users","assign"] },
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"emp@demo.local\",\n  \"role\": \"auditor\"\n}" }
+      }
+    },
+
+    {
+      "name": "RBAC: Revoke payroll.read from auditor",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/roles/auditor/revoke", "host": ["{{base_url}}"], "path": ["api","v1","rbac","roles","auditor","revoke"] },
+        "body": { "mode": "raw", "raw": "{\n  \"permission\": \"payroll.read\"\n}" }
+      }
+    },
+
+    {
+      "name": "RBAC: Unassign role auditor from user",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/users/unassign", "host": ["{{base_url}}"], "path": ["api","v1","rbac","users","unassign"] },
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"emp@demo.local\",\n  \"role\": \"auditor\"\n}" }
+      }
+    },
+
+    {
+      "name": "RBAC: Delete Role (auditor)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/roles/auditor", "host": ["{{base_url}}"], "path": ["api","v1","rbac","roles","auditor"] }
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "info": {
+    "name": "HRMS • Security Admin",
+    "_postman_id": "0b2a6a6e-8c2e-4f7a-9f4c-9d2c50a774aa",
+    "description": "Manager/HR security endpoints: staff listing and users-permissions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List Staff (Managers/HR)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/security/staff?roles=manager,hr&is_active=true&page=1&size=20&sort=name",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "security", "staff"],
+          "query": [
+            { "key": "roles", "value": "manager,hr", "description": "comma list of roles to include" },
+            { "key": "q", "value": "", "description": "text search on email/username/name" },
+            { "key": "is_active", "value": "true" },
+            { "key": "page", "value": "1" },
+            { "key": "size", "value": "20" },
+            { "key": "sort", "value": "name" }
+          ]
+        },
+        "description": "Returns users having any of the roles in ?roles. Response: { success, data:[{id,email,username,name,is_active,roles:[] }], meta }"
+      },
+      "response": []
+    },
+    {
+      "name": "Users with Roles & Permissions",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/security/users-permissions?q=&is_active=true&page=1&size=20&sort=name",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "security", "users-permissions"],
+          "query": [
+            { "key": "q", "value": "", "description": "text search on email/username/name" },
+            { "key": "is_active", "value": "true" },
+            { "key": "page", "value": "1" },
+            { "key": "size", "value": "20" },
+            { "key": "sort", "value": "name" }
+          ]
+        },
+        "description": "Returns each user with roles[] and permissions[]. Requires role manager or hr and perm security.perms.read."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000" },
+    { "key": "token", "value": "PUT_YOUR_JWT_HERE" }
+  ]
+}

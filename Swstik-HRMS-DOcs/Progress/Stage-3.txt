@@ -1,0 +1,108 @@
+Awesome—here’s a clean, detailed progress report that lines up with the original plan and what we’ve actually shipped in this chat.
+
+# HRMS — Progress Report (vs. Project Plan)
+
+## 1) Where we started (from the plan)
+
+The plan sets up a modular Flask API with blueprints, SQLAlchemy + Alembic, JWT (access/refresh), and a Postgres DB; API base is `/api/v1`. It proposes sprinting from bootstrap → masters/RBAC → time-management (attendance) → leave, etc. &#x20;
+
+Key early steps include app factory, env setup, Alembic init + upgrade, and `/auth/login|refresh|me` before moving to Sprint 1 (Masters & RBAC). &#x20;
+
+## 2) Architecture & project flow (how the code is structured)
+
+**Backend layout (what we follow):**
+
+* `hrms_api/__init__.py` → app factory; init extensions; register blueprints
+* `extensions/` (db, jwt, etc.), `migrations/` (Alembic), `scripts/` (seed/CLI), `models/` (SQLAlchemy), `blueprints/` (one per module)
+* Modular slices planned: `auth/`, `master/`, `time_mgmt/` (attendance, leave, WFH), payroll, etc. &#x20;
+
+**Dev workflow & migrations:** run API via `flask run`, keep secrets in `.env`, manage schema with Alembic (`alembic revision --autogenerate` → `alembic upgrade head`). &#x20;
+
+**API conventions:** base `/api/v1`, JWT auth, consistent JSON response, pagination, query string filters.&#x20;
+
+## 3) What we’ve completed (by sprint/module)
+
+### ✅ Sprint 0 — Bootstrap
+
+* App factory, config, CORS, error handler, JWT (access/refresh).
+* Postgres connected; Alembic initialized; first migration applied.
+* `/auth/login`, `/auth/refresh`, `/auth/me` live and wired in Postman (tokens auto-captured to env).
+* Admin seeding (`seed-core`).
+  Matches Sprint-0 acceptance: “login works end-to-end; hit protected API” ✔︎. &#x20;
+
+### ✅ Sprint 1 — Masters & Employees (+ baseline RBAC)
+
+* Masters: Companies, Locations, Departments, Designations, Grades, Cost Centers (CRUD).
+* Employees: base profile + extras; list/get/create/update/soft-delete.
+* RBAC seeds: created `admin` role and linked to admin user (`seed-auth`).
+  This aligns with Sprint-1 scope in the plan.&#x20;
+
+### ✅ Sprint 2 — Time Mgmt (Attendance core)
+
+* **Attendance masters**: Holidays, Weekly-offs, Shifts.
+* **Shift assignments**: overlap handling included.
+* **Calendar builder**: merges shifts + weekly offs + holidays (used by daily/monthly views).
+* **Punches API** (admin): list/paginate; create IN/OUT (now or timestamped); delete.
+* **Self-punch API** (`/attendance/punches/self`): uses current user → employee mapping.
+* **Daily status**: present/absent/WO/Holiday/NoShift + late/early minutes.
+* **Monthly roll-up**: month view with per-day status.
+* **Punch import (CSV)**: `/attendance/punches/import` (dry-run → validate/duplicates → commit), with duplicate policy controls and detailed results.
+
+All of the above match Sprint-2 items—attendance model, CSV import flow, and the “self-service punches”/device ingestion called out in our stage-2 note. &#x20;
+
+### ✅ Sprint 3 — Leave (MVP)
+
+* **Masters**: leave types and basic balance view.
+* **Leave requests**: create/update/cancel + approve/reject endpoints (multi-step kept simple for MVP).
+* **Calendar overlay**: we updated calendar/monthly to show approved leave together with shifts/WO/holidays.
+  Matches “Leave application + approvals; balances update; calendar views” in the plan.&#x20;
+
+### ✅ Tooling & Operations we added while building
+
+* **Postman collections** (auth-aware, full URLs). Login/refresh tests write `{{access}}`/`{{refresh}}`; downstream requests pick up the bearer token automatically.
+* **CLI seeds**: `seed-core`, `seed-masters`, `seed-more-masters`, `seed-auth`, plus **range seeding** for employees and user accounts (emp1..emp10 / pw 4445), making test data repeatable.
+* **Alembic**: revisions created and upgraded during schema changes.
+  These align with “Useful Dev Commands / seeds” and Alembic guidance in the plan. &#x20;
+
+## 4) What’s left (gaps vs. plan)
+
+* **Missed-punch requests** + manager approval (planned in Sprint-2; not fully wired yet).&#x20;
+* **RBAC tables & fine-grained permissions** beyond the seeds (stage-2 calls out persisting permissions).&#x20;
+* **Audit/observability** (request IDs, structured logs) and **tests/CI**; also listed in stage-2.&#x20;
+* **WFH & comp-off** (Sprint-3 extras) and **Payroll** (Sprint-4) not started.&#x20;
+
+## 5) How to extend safely (our “rules of the road”)
+
+**A. When adding a module**
+
+1. **Model**: define SQLAlchemy model(s) in `hrms_api/models/...`; add indexes/constraints needed.
+2. **Migration**: `alembic revision -m "…"` → `alembic upgrade head`.&#x20;
+3. **Blueprint**: create `hrms_api/blueprints/<module>.py`; register in `create_app()` to expose `/api/v1/<module>/*`. (This is the pattern called out in the plan’s app-factory guidance.)&#x20;
+4. **Contracts**: follow base path `/api/v1`, JSON envelope, pagination/query params from the plan.&#x20;
+5. **Seeds** (if needed): add CLI helpers under `app.cli.command` or `scripts/` for repeatable test data.&#x20;
+
+**B. Postman hygiene**
+
+* Keep a **single environment** that stores `access`/`refresh` after login; every request includes `Authorization: Bearer {{access}}`.
+* Provide example bodies for **every** endpoint; include dry-run/commit flows where relevant (e.g., CSV import).
+  (Plan expects documented APIs + examples as “Definition of Done”.)&#x20;
+
+**C. Definition of Done (for each feature)**
+
+* Model + migration, blueprint route(s), validation & good 4xx/5xx messages, Postman examples, seeds updated, and minimal tests.&#x20;
+
+## 6) Current “covered” API surface (high-level)
+
+* **Auth**: `/auth/login`, `/auth/refresh`, `/auth/me` (JWT).&#x20;
+* **Masters**: `/companies`, `/locations`, `/departments`, `/designations`, `/grades`, `/cost-centers`, `/employees`.&#x20;
+* **Attendance masters**: `/holidays`, `/weekly-offs`, `/shifts`; **assignments**: `/shift-assignments`. (Sprint-2.)&#x20;
+* **Attendance punches**:
+
+  * Admin: `/attendance/punches` (GET list/paginate, POST IN/OUT now or with `ts`, DELETE by id)
+  * Self: `/attendance/punches/self` (current user) — stage-2 item.&#x20;
+* **Status views**: `/attendance/daily-status`, `/attendance/monthly-status`.
+* **CSV import**: `/attendance/punches/import` (mode=dry/commit, duplicate policy). (Sprint-2 acceptance calls this out.)&#x20;
+* **Leave**: `/leave-types`, `/leave-balances`, `/leave/requests` (apply/approve/reject/cancel); calendar overlay with attendance. (Sprint-3).&#x20;
+
+---
+

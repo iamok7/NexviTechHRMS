@@ -1,0 +1,47 @@
+volumes:
+  mongodb_data_v2:
+
+
+services:
+  rocketchat:
+    image: registry.rocket.chat/rocketchat/rocket.chat:6.13.0
+    restart: unless-stopped
+    volumes:
+      - ./uploads:/app/uploads
+    environment:
+      - PORT=3000
+      - ROOT_URL=http://localhost:8888
+      - MONGO_URL=mongodb://mongodb:27017/rocketchat?replicaSet=rs0
+      - MONGO_OPLOG_URL=mongodb://mongodb:27017/local?replicaSet=rs0
+      # Embedding & Iframe Configuration
+      - Accounts_iframe_enabled=true
+      - Iframe_Integration_send_enable=true
+      - Iframe_Integration_receive_enable=true
+      # Admin Auto-Provisioning
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASS=AdminPass@1234
+      - ADMIN_EMAIL=admin@hrms.com
+      - OVERWRITE_SETTING_Show_Setup_Wizard=completed
+    ports:
+      - "8888:3000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  mongodb:
+    image: mongo:5.0
+    restart: unless-stopped
+    volumes:
+      - mongodb_data_v2:/data/db
+    command: mongod --replSet rs0 --bind_ip_all
+    healthcheck:
+      test: |
+        mongosh --quiet --eval "
+        try {
+          rs.status().ok
+        } catch (e) {
+          rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongodb:27017'}]}).ok
+        }
+        " | grep -q 1
+      interval: 10s
+      start_period: 30s

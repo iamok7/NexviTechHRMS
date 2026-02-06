@@ -1,0 +1,232 @@
+{
+  "info": {
+    "_postman_id": "e3a8d2db-hrms-security-admin",
+    "name": "HRMS RBAC + Security Admin",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+
+  "item": [
+    {
+      "name": "Auth (get JWT)",
+      "description": "Login to get JWT; saves access token in {{token}} env var.",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","auth","login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"4445\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "try {",
+                  "  const json = pm.response.json();",
+                  "  const token = json && (json.access || json.access_token || (json.data && json.data.access));",
+                  "  if (token) {",
+                  "    pm.environment.set('token', token);",
+                  "  } else {",
+                  "    pm.test('access token present', function () { throw new Error('No access token in response'); });",
+                  "  }",
+                  "} catch (e) {",
+                  "  pm.test('valid JSON', function () { throw e; });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RBAC seed + lists",
+      "description": "Optional helper to bootstrap roles & permissions.",
+      "item": [
+        {
+          "name": "POST /api/v1/rbac/ensure-defaults",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rbac/ensure-defaults",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","rbac","ensure-defaults"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/security/roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/security/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","security","roles"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/security/permissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/security/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","security","permissions"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security-admin",
+      "description": "Staff/user inspection + grants.",
+      "item": [
+        {
+          "name": "GET List Staff (Managers/HR)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/security/staff?roles=manager,hr&q=&is_active=true&page=1&size=20&sort=name",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","security","staff"],
+              "query": [
+                { "key": "roles", "value": "manager,hr" },
+                { "key": "q", "value": "" },
+                { "key": "is_active", "value": "true" },
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "20" },
+                { "key": "sort", "value": "name" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Users with Roles & Permissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/security/users-permissions?q=&is_active=true&page=1&size=20&sort=name",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","security","users-permissions"],
+              "query": [
+                { "key": "q", "value": "" },
+                { "key": "is_active", "value": "true" },
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "20" },
+                { "key": "sort", "value": "name" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Grant Role to User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/security/grant-role",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","security","grant-role"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hr@swstk.in\",\n  \"role\": \"hr\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST Revoke Role from User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/security/revoke-role",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","security","revoke-role"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hr@swstk.in\",\n  \"role\": \"hr\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST Grant Permission to Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/security/grant-perm",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","security","grant-perm"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"hr\",\n  \"perm\": \"rbac.manage\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST Revoke Permission from Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/security/revoke-perm",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","security","revoke-perm"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"hr\",\n  \"perm\": \"rbac.manage\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": { "type": "text/javascript", "exec": [] }
+    },
+    {
+      "listen": "test",
+      "script": { "type": "text/javascript", "exec": [] }
+    }
+  ]
+}

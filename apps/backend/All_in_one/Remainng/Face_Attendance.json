@@ -1,0 +1,209 @@
+{
+    "info": {
+        "_postman_id": "face-attendance-v1",
+        "name": "Face Attendance",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Enroll Face",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "company_id",
+                            "value": "1",
+                            "type": "text"
+                        },
+                        {
+                            "key": "employee_id",
+                            "value": "1",
+                            "type": "text"
+                        },
+                        {
+                            "key": "label",
+                            "value": "Test Face",
+                            "type": "text"
+                        },
+                        {
+                            "key": "images[]",
+                            "type": "file",
+                            "src": []
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/enroll",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "face",
+                        "enroll"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "List Enrollments",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/enrollments?company_id=1&employee_id=1",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "face",
+                        "enrollments"
+                    ],
+                    "query": [
+                        {
+                            "key": "company_id",
+                            "value": "1"
+                        },
+                        {
+                            "key": "employee_id",
+                            "value": "1"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Submit Punch",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "company_id",
+                            "value": "1",
+                            "type": "text"
+                        },
+                        {
+                            "key": "latitude",
+                            "value": "18.5204",
+                            "type": "text"
+                        },
+                        {
+                            "key": "longitude",
+                            "value": "73.8567",
+                            "type": "text"
+                        },
+                        {
+                            "key": "image",
+                            "type": "file",
+                            "src": []
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/punch",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "face",
+                        "punch"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Verify Face",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "image",
+                            "type": "file",
+                            "src": []
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/verify",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "face",
+                        "verify"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "List Logs",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/logs",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "face",
+                        "logs"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000"
+        },
+        {
+            "key": "token",
+            "value": ""
+        }
+    ]
+}

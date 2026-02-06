@@ -1,0 +1,113 @@
+{
+    "info": {
+        "_postman_id": "wiring-verification-v1",
+        "name": "Wiring Verification",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Create Employee (Full Wiring)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"first_name\": \"Wiring\",\n    \"last_name\": \"Test\",\n    \"email\": \"wiring.test@demo.local\",\n    \"company_id\": 1,\n    \"location_id\": 1,\n    \"department_id\": 1,\n    \"designation_id\": 1,\n    \"grade_id\": 1,\n    \"cost_center_id\": 1,\n    \"employment_type\": \"fulltime\",\n    \"pan\": \"ABCDE1234F\",\n    \"uan\": \"100100100100\",\n    \"pf_number\": \"MH/PUN/12345/001\",\n    \"esi_number\": \"3100123456\",\n    \"payment_mode\": \"bank_transfer\",\n    \"doj\": \"2025-01-01\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/employees",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "employees"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Update Employee (Wiring)",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"pan\": \"UPDATEDPAN\",\n    \"payment_mode\": \"cheque\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "employees",
+                        "{{employee_id}}"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Get Employee (Verify Wiring)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "employees",
+                        "{{employee_id}}"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "employee_id",
+            "value": ""
+        }
+    ]
+}

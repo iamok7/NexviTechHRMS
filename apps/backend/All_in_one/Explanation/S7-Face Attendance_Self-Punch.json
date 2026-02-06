@@ -1,0 +1,211 @@
+{
+    "info": {
+        "_postman_id": "b19e7953-4551-44c9-b582-1d0663cb4794",
+        "name": "HRMS – Step 7 – Face Attendance & Self-Punch",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Face – Enroll Reference Image",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "employee_id",
+                            "value": "{{employee_id_demo}}",
+                            "type": "text"
+                        },
+                        {
+                            "key": "label",
+                            "value": "Front face",
+                            "type": "text"
+                        },
+                        {
+                            "key": "image",
+                            "type": "file",
+                            "src": [
+                                "face_sample.jpg"
+                            ]
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/enroll"
+                }
+            }
+        },
+        {
+            "name": "Face – List Profiles (for Employee)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/profiles?employee_id={{employee_id_demo}}",
+                    "query": [
+                        {
+                            "key": "employee_id",
+                            "value": "{{employee_id_demo}}"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Face – Deactivate Profile",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/profiles/{{face_profile_id}}/deactivate"
+                }
+            }
+        },
+        {
+            "name": "Face – Verify Match (Admin)",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "image",
+                            "type": "file",
+                            "src": [
+                                "entry_gate_photo.jpg"
+                            ]
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/verify-match"
+                }
+            }
+        },
+        {
+            "name": "Face – Self Punch (Employee)",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "lat",
+                            "value": "18.5204",
+                            "type": "text"
+                        },
+                        {
+                            "key": "lng",
+                            "value": "73.8567",
+                            "type": "text"
+                        },
+                        {
+                            "key": "punch_type",
+                            "value": "IN",
+                            "type": "text"
+                        },
+                        {
+                            "key": "source",
+                            "value": "mobile",
+                            "type": "text"
+                        },
+                        {
+                            "key": "image",
+                            "type": "file",
+                            "src": [
+                                "selfie_in.jpg"
+                            ]
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/self-punch"
+                }
+            }
+        },
+        {
+            "name": "Face – Logs (per Employee & Date)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/face/logs?employee_id={{employee_id_demo}}&date=2025-11-29",
+                    "query": [
+                        {
+                            "key": "employee_id",
+                            "value": "{{employee_id_demo}}"
+                        },
+                        {
+                            "key": "date",
+                            "value": "2025-11-29"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

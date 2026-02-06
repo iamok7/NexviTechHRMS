@@ -1,0 +1,197 @@
+{
+    "info": {
+        "_postman_id": "monthly-attendance-rollup-id",
+        "name": "Monthly Attendance Rollup",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Generate Rollups",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"company_id\": 1,\n    \"year\": 2025,\n    \"month\": 1,\n    \"employee_ids\": [],\n    \"force\": false\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/monthly-rollups/generate",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "monthly-rollups",
+                        "generate"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "List Rollups",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/monthly-rollups?company_id=1&year=2025&month=1&page=1&limit=50",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "monthly-rollups"
+                    ],
+                    "query": [
+                        {
+                            "key": "company_id",
+                            "value": "1"
+                        },
+                        {
+                            "key": "year",
+                            "value": "2025"
+                        },
+                        {
+                            "key": "month",
+                            "value": "1"
+                        },
+                        {
+                            "key": "page",
+                            "value": "1"
+                        },
+                        {
+                            "key": "limit",
+                            "value": "50"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Get Rollup by ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/monthly-rollups/1",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "monthly-rollups",
+                        "1"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Get Rollup by Employee",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/monthly-rollups/by-employee?employee_id=101&year=2025&month=1",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "monthly-rollups",
+                        "by-employee"
+                    ],
+                    "query": [
+                        {
+                            "key": "employee_id",
+                            "value": "101"
+                        },
+                        {
+                            "key": "year",
+                            "value": "2025"
+                        },
+                        {
+                            "key": "month",
+                            "value": "1"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Lock Rollups",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"company_id\": 1,\n    \"year\": 2025,\n    \"month\": 1,\n    \"employee_ids\": []\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/monthly-rollups/lock",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "monthly-rollups",
+                        "lock"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Unlock Rollups",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"company_id\": 1,\n    \"year\": 2025,\n    \"month\": 1,\n    \"employee_ids\": []\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/monthly-rollups/unlock",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "monthly-rollups",
+                        "unlock"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ]
+}

@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "HRMS – Attendance (force Bearer + /api/v1)",
+    "_postman_id": "hrms-attendance-fixed-001",
+    "description": "Every request sends Authorization: Bearer {{authToken}} explicitly. Login saves {{authToken}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000/api/v1" },
+    { "key": "authToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (get JWT & save token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth","login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login 200', ()=> pm.response.to.have.status(200));",
+                  "let j={}; try{ j = pm.response.json(); }catch(e){}",
+                  "if (j && j.access_token){",
+                  "  pm.collectionVariables.set('authToken', j.access_token);",
+                  "  console.log('authToken saved to collection');",
+                  "} else {",
+                  "  pm.test('Token present', ()=> false);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who am I (verify token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth","me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        {
+          "name": "Import – CSV/XLSX",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employees/attendance/import",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees","attendance","import"]
+            },
+            "description": "Attach exactly one CSV/XLSX. Day schema: employee_code|email|employee_id, date (YYYY-MM-DD), in_time, out_time."
+          }
+        },
+        {
+          "name": "Daily – Org/Team view",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employees/attendance/daily?date=2025-10-10&include_absent=true&page=1&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees","attendance","daily"],
+              "query": [
+                { "key": "date", "value": "2025-10-10" },
+                { "key": "include_absent", "value": "true" },
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Me – Self attendance (by date)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employees/attendance/me?date=2025-10-10",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees","attendance","me"],
+              "query": [
+                { "key": "date", "value": "2025-10-10" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

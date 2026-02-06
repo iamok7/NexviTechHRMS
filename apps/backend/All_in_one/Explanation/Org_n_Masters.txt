@@ -1,0 +1,753 @@
+छान, आता Step 2 ला नीट shape देऊ या – **Org & Masters (Companies, Locations, Departments, Designations, Grades, Cost Centers)**.
+
+खाली एक **Postman collection JSON (v2.1)** आहे – तू direct सेव्ह करून Postman मध्ये *Import* करू शकतोस:
+उदा. `hrms_step2_org_masters.json` नावाने सेव्ह कर.
+
+---
+
+### 🧩 Step 2 – Org & Masters Postman Collection (JSON)
+
+```json
+{
+  "info": {
+    "_postman_id": "b6f5b9c4-hrms-step2-org-masters",
+    "name": "HRMS - Step 2 - Org & Masters",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "hrms-gpt"
+  },
+  "item": [
+    {
+      "name": "0 - Auth (reuse from Step 1)",
+      "item": [
+        {
+          "name": "Login (get JWT)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in and returns a JWT in `access` field. Test script stores it into {{access_token}}."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Login success\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('access');",
+                  "  pm.environment.set('access_token', json.access);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me (verify token)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Checks who you are according to current Bearer token."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1 - Companies",
+      "item": [
+        {
+          "name": "List Companies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/companies?page=1&per_page=50&is_active=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "companies"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "50"
+                },
+                {
+                  "key": "is_active",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "GET /api/v1/master/companies – paginated list of active companies."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Got company list\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.items && json.data.items.length > 0) {",
+                  "    // store first company id as {{company_id}}",
+                  "    pm.environment.set('company_id', json.data.items[0].id);",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"NEX\",\n  \"name\": \"NexviTech India Pvt Ltd\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/companies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "companies"
+              ]
+            },
+            "description": "POST /api/v1/master/companies – create a new company master."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Company by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/companies/{{company_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "companies",
+                "{{company_id}}"
+              ]
+            },
+            "description": "GET /api/v1/master/companies/{id} – details of selected company."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Company (name / active flag)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"NEX\",\n  \"name\": \"NexviTech India Pvt Ltd (Updated)\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/companies/{{company_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "companies",
+                "{{company_id}}"
+              ]
+            },
+            "description": "PUT /api/v1/master/companies/{id} – update company."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 - Locations",
+      "item": [
+        {
+          "name": "List Locations for Company",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/locations?company_id={{company_id}}&page=1&per_page=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "locations"
+              ],
+              "query": [
+                {
+                  "key": "company_id",
+                  "value": "{{company_id}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "GET /api/v1/master/locations – locations filtered by company_id."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Got locations\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.items && json.data.items.length > 0) {",
+                  "    pm.environment.set('location_id', json.data.items[0].id);",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": {{company_id}},\n  \"name\": \"Pune HO\",\n  \"is_active\": true,\n  \"geo_lat\": 18.5204,\n  \"geo_long\": 73.8567,\n  \"geo_radius_m\": 500\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/locations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "locations"
+              ]
+            },
+            "description": "POST /api/v1/master/locations – create a new plant/office location."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 - Departments",
+      "item": [
+        {
+          "name": "List Departments for Company",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/departments?company_id={{company_id}}&page=1&per_page=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "departments"
+              ],
+              "query": [
+                {
+                  "key": "company_id",
+                  "value": "{{company_id}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "GET /api/v1/master/departments – HR, Production, Sales, etc."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Got departments\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.items && json.data.items.length > 0) {",
+                  "    pm.environment.set('department_id', json.data.items[0].id);",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": {{company_id}},\n  \"name\": \"Production\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/departments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "departments"
+              ]
+            },
+            "description": "POST /api/v1/master/departments – create a department."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4 - Designations",
+      "item": [
+        {
+          "name": "List Designations (by department)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/designations?department_id={{department_id}}&page=1&per_page=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "designations"
+              ],
+              "query": [
+                {
+                  "key": "department_id",
+                  "value": "{{department_id}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "GET /api/v1/master/designations – eg. Production Manager, Operator, etc."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Got designations\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.items && json.data.items.length > 0) {",
+                  "    pm.environment.set('designation_id', json.data.items[0].id);",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Designation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department_id\": {{department_id}},\n  \"name\": \"Senior Engineer\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/designations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "designations"
+              ]
+            },
+            "description": "POST /api/v1/master/designations – create designation under a department."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5 - Grades",
+      "item": [
+        {
+          "name": "List Grades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/grades?page=1&per_page=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "grades"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "GET /api/v1/master/grades – G1, G2, M1, M2, etc."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Got grades\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.items && json.data.items.length > 0) {",
+                  "    pm.environment.set('grade_id', json.data.items[0].id);",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Grade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"M1\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/grades",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "grades"
+              ]
+            },
+            "description": "POST /api/v1/master/grades – create a grade band."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6 - Cost Centers",
+      "item": [
+        {
+          "name": "List Cost Centers for Company",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/cost-centers?company_id={{company_id}}&page=1&per_page=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "cost-centers"
+              ],
+              "query": [
+                {
+                  "key": "company_id",
+                  "value": "{{company_id}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "GET /api/v1/master/cost-centers – cost centers under a company."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Got cost centers\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.items && json.data.items.length > 0) {",
+                  "    pm.environment.set('cost_center_id', json.data.items[0].id);",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Cost Center",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": {{company_id}},\n  \"code\": \"PLANT1\",\n  \"name\": \"Plant 1 - Chakan\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/master/cost-centers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master",
+                "cost-centers"
+              ]
+            },
+            "description": "POST /api/v1/master/cost-centers – create cost center for plant / BU."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://3.110.101.31",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "company_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "location_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "department_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "designation_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "grade_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cost_center_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
+```
+
+---
+
+### हे Step 2 collection नेमकं काय करतं?
+
+थोडक्यात:
+
+1. **0 – Auth**
+
+   * Login request `POST /api/v1/auth/login`
+     → response मधल्या `access` field मधून JWT घेऊन `{{access_token}}` मध्ये ठेवतो.
+   * Me request `GET /api/v1/auth/me`
+     → token बरोबर आहे کا ते verify करायला.
+
+2. **Companies / Locations / Departments / Designations / Grades / Cost Centers**
+
+   * हे सगळे **HRMS चं master data layer** आहे.
+   * कंपनी → तिचे locations → departments → त्या departments चे designations
+   * Grades आणि Cost Centers हे salary / costing आणि reporting साठी.
+
+3. **Auto-variable wiring**
+
+   * `List Companies` चालवल्यावर test script पहिली company घेऊन `{{company_id}}` set करतो.
+   * नंतरचे locations / departments / designations / cost centers requests हे त्या `{{company_id}}` वर चालतात.
+   * Departments list मधून `{{department_id}}`, Locations list मधून `{{location_id}}`, इ. auto सेट होतात.
+
+यामुळे flow असा होतो:
+
+> Login → Companies master तयार / पाहणे → त्या company साठी Locations → Departments → Designations → Grades + Cost Centers
+
+हे पूर्ण Org structure तयार झालं की पुढच्या स्टेपमध्ये आपण **Employees + Attendance** कडे जाऊ.
+
+तयार झाल्यावर मला सांग, मग **Step 3 – Employees & Attendance** साठी next Postman JSON तयार करू.

@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Light Glassmorphism Theme - Clean, Airy, and Premium */
+:root {
+  /* Background Gradient */
+  --bg-primary: #F8FAFC;
+  /* Slate 50 */
+  --bg-secondary: #F1F5F9;
+  /* Slate 100 */
+
+  /* Accent Colors (Kept from original design for consistency) */
+  --accent-coral: #FF6B4A;
+  --accent-coral-light: #FF8A6B;
+  --accent-teal: #4ECDC4;
+
+  /* Text Colors */
+  --text-main: #1E293B;
+  /* Slate 800 */
+  --text-muted: #64748B;
+  /* Slate 500 */
+
+  /* Glass Properties */
+  --glass-surface: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-blur: 20px;
+}
+
+@layer utilities {
+
+  /* Frosted Glass Card 
+     Enhancement: Added colored shadow for depth on light bg
+  */
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-xl border border-white/60 shadow-[0_8px_30px_rgba(0,0,0,0.04)] transition-all duration-300 rounded-[32px];
+  }
+
+  .glass-card-hover {
+    @apply hover:bg-white/90 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] hover:-translate-y-1 hover:border-white;
+  }
+
+  /* Frosted Panel (Sidebar/Modals) */
+  .glass-panel {
+    @apply bg-white/80 backdrop-blur-2xl border border-white/60 shadow-xl shadow-slate-200/50 rounded-2xl;
+  }
+
+  /* Light Glass Input 
+     Enhancement: Focus state glows with the accent color
+  */
+  .glass-input {
+    @apply bg-white/50 backdrop-blur-md border border-slate-200 focus:bg-white focus:border-[var(--accent-coral)]/50 focus:ring-2 focus:ring-[var(--accent-coral)]/20 transition-all outline-none shadow-sm text-slate-700 placeholder:text-slate-400 rounded-xl;
+  }
+
+  /* Glass Button - Neutral */
+  .glass-button {
+    @apply bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 shadow-sm hover:shadow-md transition-all active:scale-95 rounded-xl font-bold;
+  }
+
+  /* Table Styling */
+  .glass-table-row {
+    @apply hover:bg-white/60 transition-colors border-b border-slate-100;
+  }
+
+  .glass-header {
+    @apply bg-white/80 backdrop-blur-xl border-b border-slate-200 text-slate-800;
+  }
+
+  /* Primary Action Button (Coral) 
+     Enhancement: Added a subtle inner glow
+  */
+  .btn-coral {
+    background: linear-gradient(135deg, var(--accent-coral) 0%, #FF8A6B 100%);
+    @apply text-white font-bold shadow-lg shadow-orange-500/30 hover:shadow-xl hover:shadow-orange-500/40 hover:-translate-y-0.5 transition-all active:scale-95 rounded-xl border border-white/20;
+  }
+
+  /* Secondary Action (Teal) */
+  .btn-teal {
+    background: linear-gradient(135deg, var(--accent-teal) 0%, #2DD4BF 100%);
+    @apply text-white font-bold shadow-lg shadow-teal-400/30 hover:shadow-xl hover:-translate-y-0.5 transition-all active:scale-95 rounded-xl border border-white/20;
+  }
+}
+
+body {
+  font-family: "Outfit", "Inter", system-ui, sans-serif;
+  @apply min-h-screen text-slate-800 antialiased;
+
+  /* Subtle mesh gradient background */
+  background-color: #F8FAFC;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(255, 107, 74, 0.03) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(78, 205, 196, 0.05) 0px, transparent 50%);
+  background-attachment: fixed;
+  scroll-behavior: smooth;
+}
+
+/* Custom Selection Color */
+::selection {
+  background: rgba(255, 107, 74, 0.2);
+  color: #E55A3A;
+}
+
+/* Custom Scrollbar - Light Theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full hover:bg-slate-400 transition-colors;
+}

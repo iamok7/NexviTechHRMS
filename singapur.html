@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexviTech - WhatsApp Commerce Quotation</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+
+    <style>
+        :root {
+            --primary-blue: #0085CA;
+            --primary-dark: #005f9e;
+            --primary-orange: #FD8112;
+            --accent-gradient: linear-gradient(135deg, #0085CA 0%, #FD8112 100%);
+            --bg-body: #f0f4f8;
+            --bg-card: #ffffff;
+            --text-main: #1a202c;
+            --text-secondary: #718096;
+            --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            --border-radius: 16px;
+        }
+
+        /* ===== Screen / Normal Styles (RESTORED) ===== */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .page {
+            background: var(--bg-card);
+            padding: 60px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #f7fafc;
+        }
+
+        .logo-section h1 {
+            font-size: 36px;
+            margin: 0;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        .logo-section p {
+            margin: 2px 0 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .client-box {
+            text-align: right;
+        }
+
+        .client-box h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .client-box p {
+            margin: 5px 0;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .bento-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border-top: 4px solid var(--primary-blue);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-card::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            bottom: -20px;
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 100px;
+            opacity: 0.05;
+            z-index: 0;
+            color: var(--primary-blue);
+        }
+
+        .card-time::after {
+            content: '\f017';
+        }
+
+        /* clock */
+        .card-sec::after {
+            content: '\f3ed';
+        }
+
+        /* shield */
+        .card-stack::after {
+            content: '\f121';
+        }
+
+        /* code */
+
+        .bento-card.highlight {
+            background: linear-gradient(to bottom right, #fffaf5, #fff);
+            border-top-color: var(--primary-orange);
+        }
+
+        .bento-card.highlight::after {
+            color: var(--primary-orange);
+        }
+
+        .bento-card h3 {
+            margin: 0 0 15px 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bento-card .value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bento-card .sub-value {
+            font-size: 13px;
+            margin-top: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title i {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+            color: white;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin-right: 18px;
+            font-size: 18px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border: 1px solid #edf2f7;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-secondary);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            padding: 15px 25px;
+            text-align: left;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #edf2f7;
+        }
+
+        td {
+            padding: 15px 25px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .item-title {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .item-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .cost-col {
+            text-align: right;
+            font-weight: 800;
+            font-size: 16px;
+            color: var(--primary-dark);
+            font-feature-settings: "tnum";
+            white-space: nowrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-blue {
+            background: #ebf8ff;
+            color: var(--primary-blue);
+        }
+
+        .badge-purple {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .badge-orange {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        .badge i {
+            margin-right: 6px;
+            font-size: 10px;
+        }
+
+        .note-tag {
+            font-size: 11px;
+            background: #fff3cd;
+            color: #975a16;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-top: 8px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .payment-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .payment-step {
+            background: #fff;
+            border: 1px solid #edf2f7;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .payment-step h4 {
+            margin: 0;
+            color: var(--primary-blue);
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .payment-step span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .payment-step p {
+            font-size: 13px;
+            color: var(--text-main);
+            margin: 10px 0 0 0;
+            font-weight: 500;
+        }
+
+        .step-tag {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #edf2f7;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-bottom-left-radius: 8px;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .print-group {
+            margin-top: 40px;
+        }
+
+        .print-group:first-of-type {
+            margin-top: 10px;
+        }
+
+        .total-block {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #1a202c;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-block .amount {
+            font-size: 20px;
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .total-block .label {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+
+        .disclaimer-note {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #fffaf0;
+            color: #9c4221;
+            border-left: 4px solid var(--primary-orange);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .mini-note {
+            margin-top: 14px;
+            padding: 14px;
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        ul.clean {
+            margin: 10px 0 0 18px;
+            padding: 0;
+        }
+
+        ul.clean li {
+            margin-bottom: 6px;
+        }
+
+        .btn-print {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 10px 15px -3px rgba(0, 133, 202, 0.4);
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        /* ===== Print Overrides (keep only overrides here) ===== */
+        @media print {
+            @page {
+                size: A4;
+                margin: 10mm 12mm;
+            }
+
+            html,
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .container {
+                width: 100% !important;
+                max-width: 186mm !important;
+                margin: 0 auto !important;
+            }
+
+            .page {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                overflow: visible !important;
+                padding: 10mm 12mm !important;
+                margin: 0 !important;
+            }
+
+            header {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-bottom: 8mm !important;
+                padding-bottom: 5mm !important;
+            }
+
+            .bento-grid {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 6mm !important;
+                margin-bottom: 8mm !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .bento-card {
+                box-shadow: none !important;
+                border: 1px solid #e5e7eb !important;
+                padding: 14px !important;
+                border-radius: 12px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .bento-card .value {
+                font-size: 22px !important;
+            }
+
+            .bento-card .sub-value {
+                font-size: 11px !important;
+            }
+
+            /* Allow sections to flow (prevents blank page 1) */
+            .print-group {
+                break-inside: auto !important;
+                page-break-inside: auto !important;
+                margin-top: 8mm !important;
+            }
+
+            .section-title {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            table {
+                width: 100% !important;
+                table-layout: fixed !important;
+                box-shadow: none !important;
+                border: 1px solid #d1d5db !important;
+                border-radius: 10px !important;
+            }
+
+            thead {
+                display: table-header-group !important;
+            }
+
+            th,
+            td {
+                padding: 10px 12px !important;
+                font-size: 11.5px !important;
+                overflow-wrap: anywhere !important;
+                word-break: break-word !important;
+                vertical-align: top !important;
+            }
+
+            tr {
+                break-inside: auto !important;
+                page-break-inside: auto !important;
+            }
+
+            .cost-col {
+                white-space: nowrap !important;
+            }
+
+            .payment-steps {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 5mm !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .payment-step {
+                box-shadow: none !important;
+                border: 1px solid #d1d5db !important;
+                padding: 14px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .payment-step h4 {
+                font-size: 18px !important;
+            }
+
+            .total-block,
+            .disclaimer-note {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+
+
+</head>
+
+<body>
+    <button class="btn-print no-print" onclick="window.print()">
+        <i class="fas fa-file-pdf"></i> Save as PDF
+    </button>
+
+    <div class="container">
+        <div class="page">
+            <header>
+                <div class="logo-section">
+                    <h1>NexviTech</h1>
+                    <p>India Pvt Ltd</p>
+                </div>
+
+                <div class="client-box">
+                    <h3>WhatsApp Commerce Automation</h3>
+                    <p>Omkar Lomate | +91 7620806033</p>
+                    <p style="font-size:13px; margin-top: 10px;">
+                        <i class="far fa-calendar-alt" style="margin-right: 8px;"></i> Jan 20th 2026
+                    </p>
+                </div>
+            </header>
+
+            <!-- QUICK HIGHLIGHTS -->
+            <div class="bento-grid">
+                <div class="bento-card highlight card-time">
+                    <h3>Guaranteed Delivery</h3>
+                    <div class="value">30 Days</div>
+                    <div class="sub-value">Fixed timeline (scope-locked)</div>
+                </div>
+
+                <div class="bento-card card-sec">
+                    <h3>Security Standard</h3>
+                    <div class="value">AES-256</div>
+                    <div class="sub-value">Encryption + audit logs</div>
+                </div>
+
+                <div class="bento-card card-stack">
+                    <h3>Tech Stack</h3>
+                    <div class="value" style="font-size: 24px;">Python + React</div>
+                    <div class="sub-value">Scalable, reliable, maintainable</div>
+                </div>
+            </div>
+
+            <!-- SECTION: SCOPE -->
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-layer-group"></i>
+                    <h2>1. Scope of Work (Included)</h2>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:72%">Module / Feature</th>
+                            <th style="width:28%">Deliverables</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">A. Data Import / Sync</span>
+                                <div class="item-desc">
+                                    One-time integration to fetch customer / product / order-related data (API / DB dump
+                                    / CSV / SFTP as provided).<br>
+                                    Scheduled sync (batch-based).<br>
+                                    Data validation + duplicate handling.
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Import pipeline + scheduler<br>
+                                    Validation rules<br>
+                                    Sync logs
+                                </div>
+                                <div class="badge badge-blue"><i class="fas fa-database"></i> Core Integration</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">B. Age-Based Segmentation + Segmentation Rules</span>
+                                <div class="item-desc">
+                                    Filter by age range (example: 3–35).<br>
+                                    Exclusion/suppression list (opt-out, already ordered, invalid numbers).<br>
+                                    Campaign audience saving (saved filters).
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Segment builder UI<br>
+                                    Saved audiences<br>
+                                    Suppression list
+                                </div>
+                                <div class="badge badge-blue"><i class="fas fa-filter"></i> Targeting</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">C. WhatsApp Campaign Sending (Template-Based)</span>
+                                <div class="item-desc">
+                                    WhatsApp template-based outbound campaign support.<br>
+                                    Campaign creation screen: select audience + template + send.<br>
+                                    Rate limiting (throttling).
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Campaign send UI<br>
+                                    Template selector<br>
+                                    Queue + throttling
+                                </div>
+                                <div class="badge badge-blue"><i class="fab fa-whatsapp"></i> Campaigns</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">D. Tracking + Engagement (Where Available)</span>
+                                <div class="item-desc">
+                                    Delivery tracking: <b>Sent / Delivered</b>.<br>
+                                    Read/Engagement tracking: <b>Read/Seen / Reply/CTA</b> (where WhatsApp/provider
+                                    supports it).
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Status dashboard<br>
+                                    Provider callbacks<br>
+                                    Engagement view
+                                </div>
+                                <div class="badge badge-blue"><i class="fas fa-chart-line"></i> Tracking</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">E. WhatsApp Order Capture</span>
+                                <div class="item-desc">
+                                    WhatsApp-based order capture flow.<br>
+                                    Product selection.<br>
+                                    Quantity + address + confirmation.<br>
+                                    Auto creation of Order in system.
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Order capture flow<br>
+                                    Order creation<br>
+                                    Confirmation messages
+                                </div>
+                                <div class="badge badge-blue"><i class="fas fa-cart-shopping"></i> Orders</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">F. Order Workflow (Status + Retries)</span>
+                                <div class="item-desc">
+                                    Order status pipeline:<br>
+                                    <b>Received → Confirmed → Payment Pending → Paid → Work Started →
+                                        Completed/Closed</b><br>
+                                    Retry handling for payment/notification failures (retry rules).
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Status engine<br>
+                                    Retry rules<br>
+                                    Ops view
+                                </div>
+                                <div class="badge badge-blue"><i class="fas fa-diagram-project"></i> Workflow</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">G. Sales Team Auto Handoff</span>
+                                <div class="item-desc">
+                                    Auto-forward order details to Sales team.<br>
+                                    Internal dashboard + notification.<br>
+                                    Order assignment rule (round-robin or manual assignment).
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Sales dashboard<br>
+                                    Notifications<br>
+                                    Assignment rules
+                                </div>
+                                <div class="badge badge-blue"><i class="fas fa-users"></i> Sales Enablement</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">H. Invoice Auto-Generation</span>
+                                <div class="item-desc">
+                                    Auto invoice generation (PDF).<br>
+                                    Invoice numbering series (configurable).<br>
+                                    Tax configuration (single tax template).
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    PDF invoice<br>
+                                    Series config<br>
+                                    Tax template
+                                </div>
+                                <div class="badge badge-blue"><i class="fas fa-file-invoice"></i> Billing</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">I. Payment Integration</span>
+                                <div class="item-desc">
+                                    Integration with <b>one payment gateway</b> (client choice).<br>
+                                    Payment link generation + status updates.<br>
+                                    Webhooks + reconciliation (success/failure logs).
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Gateway integration<br>
+                                    Webhooks<br>
+                                    Reconciliation logs
+                                </div>
+                                <div class="badge badge-blue"><i class="fas fa-credit-card"></i> Payments</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">J. Role-Based Access Control (RBAC)</span>
+                                <div class="item-desc">
+                                    Roles included: <b>Marketing / Sales / Finance / Admin</b>.<br>
+                                    Screen-level access control.
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Roles + permissions<br>
+                                    Secure access<br>
+                                    User management
+                                </div>
+                                <div class="badge badge-purple"><i class="fas fa-shield-halved"></i> Access Control
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">K. Analytics Dashboard</span>
+                                <div class="item-desc">
+                                    Campaign funnel dashboard:<br>
+                                    <b>Audience → Sent → Delivered → Read (if available) → Orders → Paid</b><br>
+                                    Sales dashboard: orders by status, daily orders, pending payments.
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Funnel KPIs<br>
+                                    Sales KPIs<br>
+                                    Filters
+                                </div>
+                                <div class="badge badge-blue"><i class="fas fa-chart-pie"></i> Analytics</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">L. Admin Panel + Logs</span>
+                                <div class="item-desc">
+                                    Admin panel for users/roles management, campaign history, order logs, payment
+                                    logs.<br>
+                                    Audit trail (event logs).
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Admin screens<br>
+                                    Activity logs<br>
+                                    Audit trail
+                                </div>
+                                <div class="badge badge-purple"><i class="fas fa-clipboard-list"></i> Governance</div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">M. Multi-Country / Currency / Audit Trails</span>
+                                <div class="item-desc">
+                                    Multi-currency support (display + storage).<br>
+                                    Audit logs (who did what, when).<br>
+                                    SLA/audit readiness structure (logging & backups-ready architecture).
+                                </div>
+                            </td>
+                            <td>
+                                <div class="item-desc">
+                                    Currency fields<br>
+                                    Audit logging<br>
+                                    SLA-ready structure
+                                </div>
+                                <div class="badge badge-orange"><i class="fas fa-globe"></i> Global Ready</div>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+                <div class="mini-note">
+                    <b>Delivery Commitment:</b> Guaranteed delivery in <b>30 days</b> for the above scope (scope-locked
+                    package).
+                    <span class="note-tag" style="margin-left: 8px;"><i class="fas fa-bolt"></i> Rapid Go-Live</span>
+                </div>
+            </div>
+
+            <!-- SECTION: COMMERCIALS -->
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-indian-rupee-sign"></i>
+                    <h2>2. Commercials</h2>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:65%">Description</th>
+                            <th class="cost-col">Cost (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">Fixed Development Package</span>
+                                <div class="item-desc">
+                                    Covers development, integration, testing, and deployment support for the included
+                                    scope.
+                                    <div class="badge badge-blue">
+                                        <i class="fas fa-circle-check"></i> End-to-End WhatsApp Commerce Automation
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="cost-col">₹9,60,000</td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <span class="item-title">AMC (Annual Maintenance Contract)</span>
+                                <div class="item-desc">
+                                    Bug fixes, security patching, minor improvements, and operational support.
+                                    <div class="badge badge-purple">
+                                        <i class="fas fa-screwdriver-wrench"></i> Post Go-Live Support
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="cost-col">₹60,000 / year</td>
+                        </tr>
+
+                        <tr style="background-color: #f8fafc;">
+                            <td style="text-align: right; font-weight: 800; padding-right: 20px;">
+                                Total Development Cost
+                            </td>
+                            <td class="cost-col" style="color: var(--primary-orange);">₹9,60,000</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+                <div class="disclaimer-note">
+                    <strong><i class="fas fa-circle-info" style="margin-right: 8px;"></i> Note:</strong>
+                    WhatsApp provider fees and WhatsApp conversation/message charges are not included in the development
+                    cost and will be billed as per actuals (provider + Meta pricing).
+                </div>
+            </div>
+
+            <!-- OPTIONAL ADD-ONS -->
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-puzzle-piece"></i>
+                    <h2>3. Optional Add-ons (If Needed)</h2>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:70%">Add-on</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <span class="item-title">WhatsApp conversation/message charges & provider subscription
+                                    fees</span>
+                                <div class="item-desc">Billed as per provider & Meta pricing (actuals).</div>
+                            </td>
+                            <td class="item-desc">Client-borne operational cost</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="item-title">SMS/Email marketing add-ons</span>
+                                <div class="item-desc">Add secondary channels for campaigns and notifications.</div>
+                            </td>
+                            <td class="item-desc">Quoted based on scope</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="item-title">Advanced CRM integration (Zoho/Salesforce/HubSpot)</span>
+                                <div class="item-desc">Two-way sync, lead routing, pipelines, and sales automation.
+                                </div>
+                            </td>
+                            <td class="item-desc">Quoted based on CRM APIs</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="item-title">Multi-warehouse shipping integrations, delivery partner
+                                    integrations</span>
+                                <div class="item-desc">3PL workflows, tracking links, shipment status updates.</div>
+                            </td>
+                            <td class="item-desc">Quoted based on partners</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="item-title">AI-based personalization/recommendations</span>
+                                <div class="item-desc">Smart targeting, product recommendations, predictive conversion.
+                                </div>
+                            </td>
+                            <td class="item-desc">Quoted after discovery</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="item-title">Complex tax engines across many countries</span>
+                                <div class="item-desc">Rule-based compliance, dynamic tax slabs, advanced invoicing.
+                                </div>
+                            </td>
+                            <td class="item-desc">Quoted after tax mapping</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PAYMENT SCHEDULE -->
+            <div class="print-group">
+                <div class="section-title">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <h2>4. Payment Schedule</h2>
+                </div>
+
+                <div class="payment-steps">
+                    <div class="payment-step">
+                        <div class="step-tag">Step 1</div>
+                        <h4>30%</h4>
+                        <span>Advance</span>
+                        <p>Project Kickoff</p>
+                    </div>
+
+                    <div class="payment-step">
+                        <div class="step-tag">Step 2</div>
+                        <h4>40%</h4>
+                        <span>Milestone</span>
+                        <p>Upon UAT Release</p>
+                    </div>
+
+                    <div class="payment-step">
+                        <div class="step-tag">Step 3</div>
+                        <h4>20%</h4>
+                        <span>Go-Live</span>
+                        <p>Deployment</p>
+                    </div>
+
+                    <div class="payment-step">
+                        <div class="step-tag">Step 4</div>
+                        <h4>10%</h4>
+                        <span>Completion</span>
+                        <p>After 30 Days</p>
+                    </div>
+                </div>
+
+                <div class="mini-note">
+                    <b>Important:</b> The 30-day delivery guarantee applies when required credentials, WhatsApp
+                    templates approvals (if applicable),
+                    and data access are provided on time by the client.
+                </div>
+            </div>
+
+            <!-- TOTAL -->
+            <div class="print-group">
+                <div class="total-block">
+                    <div>
+                        <div class="label">Total Project Value (Development)</div>
+                        <div style="font-size:13px; opacity:0.8; font-weight: 500;">
+                            (Development + Integration + Testing + Deployment Support)
+                        </div>
+                    </div>
+                    <div class="amount"><span style="font-size:18px; font-weight: 900;">₹9,60,000</span></div>
+                </div>
+
+                <div class="disclaimer-note">
+                    <strong><i class="fas fa-exclamation-triangle" style="margin-right: 8px;"></i> Terms &
+                        Conditions:</strong>
+                    <ul class="clean">
+                        <li>Prices are exclusive of applicable taxes (if any).</li>
+                        <li>Any scope additions or workflow changes beyond the included list will be quoted separately.
+                        </li>
+                        <li>WhatsApp provider subscription fees and conversation/message charges are billed as per
+                            actuals.</li>
+                        <li>Delivery timeline is guaranteed for 30 days under scope-locked implementation and timely
+                            client dependencies.</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="margin-top: 26px; text-align: center; font-size: 13px; color: var(--text-secondary); font-weight: 500;">
+                    <p>NexviTech India Pvt Ltd | Confidential Document</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>

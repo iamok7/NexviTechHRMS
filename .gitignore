@@ -1,0 +1,40 @@
+# Common
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+.DS_Store
+*.log
+dist/
+dist-ssr/
+
+# Backend specific
+apps/backend/instance/
+apps/backend/*.sqlite
+apps/backend/.mypy_cache/
+apps/backend/.pytest_cache/
+
+# Frontend specific
+apps/Frontend/HRM-Frontend/.pnp.*
+apps/Frontend/HRM-Frontend/.yarn/*
+!apps/Frontend/HRM-Frontend/.yarn/releases
+!apps/Frontend/HRM-Frontend/.yarn/plugins
+!apps/Frontend/HRM-Frontend/.yarn/sdks
+!apps/Frontend/HRM-Frontend/.yarn/versions
+
+# Phone specific
+apps/phone/.expo/
+
+# Large binaries/backups
+*.zip
+backups/
+HRMS_SemiFinal_Build.zip
+apps.zip
+backend.zip
+Frontend.zip
+
+# Misc
+.idea/
+.vscode/

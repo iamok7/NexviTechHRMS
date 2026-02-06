@@ -1,0 +1,758 @@
+{
+  "info": {
+    "name": "HRMS \u2014 Payroll & Compliance (Auto Auth) v4",
+    "_postman_id": "21a56ea3-1f77-4fe1-a3b9-b4c232f0157d",
+    "description": "End\u2011to\u2011end payroll + compliance + pay cycles collection.\nAuth is automatic via a Pre\u2011request script (logs in before every request).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth / Login (sets {{accessToken}})",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.environment.set('accessToken', data.access);",
+                  "pm.test('login ok', () => pm.response.code === 200);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pay Cycles",
+      "item": [
+        {
+          "name": "Create Pay Cycle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-cycles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-cycles"
+              ]
+            },
+            "description": "Creates or updates a Pay Cycle. period_anchor_day is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{companyId}}\",\n  \"name\": \"{{payCycleName}}\",\n  \"frequency\": \"monthly\",\n  \"period_anchor_day\": 1,\n  \"active\": true,\n  \"effective_from\": \"2025-04-01\",\n  \"effective_to\": null,\n  \"priority\": 100\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j && j.data && j.data.id) pm.environment.set('payCycleId', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Pay Cycles (by company)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-cycles?company_id={{companyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-cycles?company_id={{companyId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Get Pay Cycle by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-cycles/{{payCycleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-cycles",
+                "{{payCycleId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Patch Pay Cycle (activate/deactivate)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-cycles/{{payCycleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-cycles",
+                "{{payCycleId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": true,\n  \"priority\": 100,\n  \"effective_to\": null\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay Runs",
+      "item": [
+        {
+          "name": "Create Pay Run (auto-resolve cycle)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-runs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-runs"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{companyId}}\",\n  \"name\": \"Aug 2025\",\n  \"period_start\": \"2025-08-01\",\n  \"period_end\": \"2025-08-31\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j && j.data && j.data.id) pm.environment.set('runId', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Pay Run",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-runs",
+                "{{runId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Calculate Pay Run (populate items)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/calculate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-runs",
+                "{{runId}}",
+                "calculate"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "List Run Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-runs",
+                "{{runId}}",
+                "items"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Approve Pay Run (optional)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-runs",
+                "{{runId}}",
+                "approve"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Lock Pay Run (optional)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-runs",
+                "{{runId}}",
+                "lock"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Unlock Pay Run (if needed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/unlock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-runs",
+                "{{runId}}",
+                "unlock"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stat Config (helpers + raw)",
+      "item": [
+        {
+          "name": "Create PF (IN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/stat-config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "stat-config"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PF\",\n  \"scope\": \"IN\",\n  \"key\": \"PF_RATE_EMP\",\n  \"value\": {\n    \"rate\": 0.12,\n    \"wage_cap\": 15000,\n    \"wage_tag\": \"BASIC\"\n  },\n  \"effective_from\": \"2025-01-01\",\n  \"effective_to\": \"2025-12-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create PF-ER (IN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/stat-config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "stat-config"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PF\",\n  \"scope\": \"IN\",\n  \"key\": \"PF_RATE_ER\",\n  \"value\": {\n    \"rate\": 0.12\n  },\n  \"effective_from\": \"2025-01-01\",\n  \"effective_to\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "Create ESI (company V2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/stat-config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "stat-config"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ESI\",\n  \"scope\": \"company\",\n  \"company_id\": \"{{companyId}}\",\n  \"key\": \"STATCFG_V2_ESI\",\n  \"value\": {\n    \"emp_rate\": 0.0075,\n    \"er_rate\": 0.0325,\n    \"threshold\": 21000,\n    \"entry_rule\": \"period_locking\"\n  },\n  \"effective_from\": \"2025-04-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create PT (company V2 \u2013 MH)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/stat-config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "stat-config"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PT\",\n  \"scope\": \"company\",\n  \"company_id\": \"{{companyId}}\",\n  \"key\": \"STATCFG_V2_PT\",\n  \"value\": {\n    \"state\": \"{{state}}\",\n    \"double_month\": null,\n    \"slabs\": [\n      {\n        \"min\": 0,\n        \"max\": 7500,\n        \"amount\": 0\n      },\n      {\n        \"min\": 7501,\n        \"max\": 10000,\n        \"amount\": 175\n      },\n      {\n        \"min\": 10001,\n        \"max\": 9999999,\n        \"amount\": 200\n      }\n    ]\n  },\n  \"effective_from\": \"2025-04-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create LWF (company V2 \u2013 MH)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/stat-config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "stat-config"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"LWF\",\n  \"scope\": \"company\",\n  \"company_id\": \"{{companyId}}\",\n  \"key\": \"STATCFG_V2_LWF\",\n  \"value\": [\n    {\n      \"month\": 6,\n      \"emp\": 12,\n      \"er\": 36\n    },\n    {\n      \"month\": 12,\n      \"emp\": 12,\n      \"er\": 36\n    }\n  ],\n  \"effective_from\": \"2025-04-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Stat Config / List",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/stat-config?company_id={{companyId}}&state={{state}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "stat-config?company_id={{companyId}}&state={{state}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Compliance \u2014 Admin / Configs by Type",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/configs?type=PF&company_id={{companyId}}&state={{state}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "configs?type=PF&company_id={{companyId}}&state={{state}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Compliance \u2014 _introspect",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/_introspect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "_introspect"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compliance \u2014 Apply to Run",
+      "item": [
+        {
+          "name": "Preview for Run",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/preview?company_id={{companyId}}&state={{state}}&run_id={{runId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "preview?company_id={{companyId}}&state={{state}}&run_id={{runId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Apply to Run",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/apply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "apply"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{companyId}}\",\n  \"state\": \"{{state}}\",\n  \"run_id\": \"{{runId}}\",\n  \"types\": {\n    \"PF\": true,\n    \"ESI\": true,\n    \"PT\": true,\n    \"LWF\": true\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Export (optional)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compliance/export?run_id={{runId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compliance",
+                "export?run_id={{runId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-login before every request so tokens never expire during testing",
+          "const baseUrl = pm.environment.get('baseUrl');",
+          "const email = pm.environment.get('email');",
+          "const password = pm.environment.get('password');",
+          "if (!baseUrl || !email || !password) {",
+          "  console.warn('Missing baseUrl/email/password environment variables.');",
+          "}",
+          "pm.sendRequest({",
+          "  url: baseUrl + '/api/v1/auth/login',",
+          "  method: 'POST',",
+          "  header: { 'Content-Type': 'application/json' },",
+          "  body: { mode: 'raw', raw: JSON.stringify({ email, password }) }",
+          "}, (err, res) => {",
+          "  if (!err && res && res.code === 200) {",
+          "    try {",
+          "      const data = res.json();",
+          "      pm.environment.set('accessToken', data.access);",
+          "    } catch(e) { console.error('Login JSON parse error', e); }",
+          "  } else {",
+          "    console.error('Auto-login failed', err && err?.message, res && res.code);",
+          "  }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "password",
+      "value": "4445"
+    },
+    {
+      "key": "companyId",
+      "value": "1"
+    },
+    {
+      "key": "state",
+      "value": "MH"
+    },
+    {
+      "key": "payCycleName",
+      "value": "Monthly Default"
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "payCycleId",
+      "value": ""
+    }
+  ]
+}

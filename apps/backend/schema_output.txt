@@ -1,0 +1,11 @@
+Columns in 'holidays' table:
+- id: INTEGER
+- company_id: INTEGER
+- location_id: INTEGER
+- date: DATE
+- name: VARCHAR(120)
+- is_optional: BOOLEAN
+- created_at: TIMESTAMP
+- client_id: INTEGER
+- description: TEXT
+- is_recurring: BOOLEAN

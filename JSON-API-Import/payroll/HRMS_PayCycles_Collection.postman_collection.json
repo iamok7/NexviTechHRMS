@@ -1,0 +1,304 @@
+{
+  "info": {
+    "name": "HRMS \u2014 Pay Cycles (Auto Auth)",
+    "description": "Pay Cycle CRUD + Pay Run (auto-resolve cycle). Login first to set {{accessToken}}. Base URL is {{baseUrl}}.",
+    "_postman_id": "c2b3b5b2-2f1e-4f2d-b2b8-hrms-paycycles-autoauth",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (sets {{accessToken}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{email}}\", \"password\": \"{{password}}\"}"
+            },
+            "description": "Logs in and stores access/refresh tokens into collection variables."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let ok=false;",
+                  "try {",
+                  "  const data = pm.response.json();",
+                  "  if (data && data.access) {",
+                  "    pm.collectionVariables.set('accessToken', data.access);",
+                  "    if (data.refresh) pm.collectionVariables.set('refreshToken', data.refresh);",
+                  "    if (data.user && data.user.id) pm.collectionVariables.set('userId', data.user.id);",
+                  "    ok=true;",
+                  "  }",
+                  "} catch(e) {}",
+                  "pm.test('Access token captured', function(){ pm.expect(ok).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pay Cycles",
+      "item": [
+        {
+          "name": "Create Pay Cycle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-cycles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-cycles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"company_id\": \"{{companyId}}\", \"name\": \"Monthly Default\", \"frequency\": \"monthly\", \"effective_from\": \"2025-04-01\", \"effective_to\": null, \"active\": true, \"priority\": 100}"
+            },
+            "description": "Creates a pay cycle for a company. Edit fields if needed."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let id=null;",
+                  "try { const d = pm.response.json(); id = d.id || (d.data && d.data.id); } catch(e) {}",
+                  "if (id) pm.collectionVariables.set('cycleId', id);",
+                  "pm.test('Captured cycleId', function(){ pm.expect(!!id).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Pay Cycles (by company)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-cycles?company_id={{companyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-cycles"
+              ],
+              "query": [
+                {
+                  "key": "company_id",
+                  "value": "{{companyId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Pay Cycle by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-cycles/{{cycleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-cycles",
+                "{{cycleId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patch Pay Cycle (activate/deactivate)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-cycles/{{cycleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-cycles",
+                "{{cycleId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"active\": false}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pay Runs (Auto-Resolve Cycle)",
+      "item": [
+        {
+          "name": "Create Pay Run (no cycle id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-runs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-runs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Aug 2025\", \"company_id\": \"{{companyId}}\", \"period_start\": \"2025-08-01\", \"period_end\": \"2025-08-31\"}"
+            },
+            "description": "Server will auto-resolve pay_cycle_id from company and period."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let id=null, cid=null;",
+                  "try { const d = pm.response.json();",
+                  "  const data = d.data || d;",
+                  "  id = data.id; cid = data.pay_cycle_id;",
+                  "} catch(e) {}",
+                  "if (id) pm.collectionVariables.set('runId', id);",
+                  "if (cid) pm.collectionVariables.set('resolvedCycleId', cid);",
+                  "pm.test('Run created & cycle resolved', function(){ pm.expect(!!id).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Pay Run",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pay-runs",
+                "{{runId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "email",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "password",
+      "value": "4445"
+    },
+    {
+      "key": "companyId",
+      "value": "1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "cycleId",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "resolvedCycleId",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "info": {
+    "name": "HRMS — Pay Cycles (Auto Auth) v2",
+    "_postman_id": "d1f3b8b8-hrms-paycycles-v2",
+    "description": "Login -> Pay Cycles CRUD (with required period_anchor_day) -> Pay Runs (auto-resolve cycle).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth / Login (sets {{accessToken}})",
+      "request": {
+        "auth": null,
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{email}}\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Login 200\", function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set(\"accessToken\", data.access || data.token || \"\");",
+              "pm.test(\"Token captured\", function () { pm.expect(pm.collectionVariables.get(\"accessToken\")).to.have.length.greaterThan(10); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay Cycles / Create",
+      "request": {
+        "auth": {
+          "type": "inherit"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pay-cycles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pay-cycles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"company_id\": \"{{companyId}}\", \"name\": \"Monthly Default\", \"frequency\": \"monthly\", \"period_anchor_day\": 1, \"active\": true, \"effective_from\": \"2025-04-01\", \"effective_to\": null, \"priority\": 100}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"201/200\", function(){ pm.expect([200,201]).to.include(pm.response.code); });",
+              "const j = pm.response.json();",
+              "const id = j?.data?.id || j?.id; ",
+              "pm.collectionVariables.set(\"cycleId\", id);",
+              "pm.test(\"cycleId set\", function(){ pm.expect(pm.collectionVariables.get(\"cycleId\")).to.be.ok; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay Cycles / List (?company_id)",
+      "request": {
+        "auth": {
+          "type": "inherit"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pay-cycles?company_id={{companyId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pay-cycles?company_id={{companyId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pay Cycles / Get by ID",
+      "request": {
+        "auth": {
+          "type": "inherit"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pay-cycles/{{cycleId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pay-cycles",
+            "{{cycleId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pay Cycles / Patch",
+      "request": {
+        "auth": {
+          "type": "inherit"
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pay-cycles/{{cycleId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pay-cycles",
+            "{{cycleId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"active\": true, \"priority\": 90}"
+        }
+      }
+    },
+    {
+      "name": "Pay Runs / Create (auto-resolve cycle)",
+      "request": {
+        "auth": {
+          "type": "inherit"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pay-runs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pay-runs"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"company_id\": \"{{companyId}}\", \"name\": \"Aug 2025\", \"period_start\": \"2025-08-01\", \"period_end\": \"2025-08-31\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Create Run\", function(){ pm.expect([200,201]).to.include(pm.response.code); });",
+              "const j = pm.response.json();",
+              "const runId = j?.data?.id || j?.id;",
+              "pm.collectionVariables.set(\"runId\", runId);",
+              "const cycle = j?.data?.pay_cycle_id || j?.pay_cycle_id;",
+              "if (cycle) pm.collectionVariables.set(\"resolvedCycleId\", cycle);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay Runs / Get",
+      "request": {
+        "auth": {
+          "type": "inherit"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pay-runs",
+            "{{runId}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "email",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "password",
+      "value": "4445"
+    },
+    {
+      "key": "companyId",
+      "value": "1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "cycleId",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "resolvedCycleId",
+      "value": ""
+    }
+  ]
+}

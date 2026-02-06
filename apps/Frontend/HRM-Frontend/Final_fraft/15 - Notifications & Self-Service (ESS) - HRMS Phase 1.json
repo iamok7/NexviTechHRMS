@@ -1,0 +1,658 @@
+{
+    "info": {
+        "_postman_id": "00000000-0000-0000-0000-000000000215",
+        "name": "15 - Notifications & Self-Service (ESS) - HRMS Phase 1",
+        "description": "Self-service APIs for employees: in-app notifications, self payslips and ESS dashboard. Uses admin_access_token and emp_access_token (do not rename).",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "00 - Auth (Admin + Employee)",
+            "item": [
+                {
+                    "name": "01 - Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/healthz",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "healthz"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Admin Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "// Top-level tokens: access, refresh",
+                                    "if (json.access) {",
+                                    "  pm.collectionVariables.set('admin_access_token', json.access);",
+                                    "}",
+                                    "if (json.refresh) {",
+                                    "  pm.collectionVariables.set('admin_refresh_token', json.refresh);",
+                                    "}",
+                                    "",
+                                    "// User + company",
+                                    "if (json.user) {",
+                                    "  if (json.user.id) {",
+                                    "    pm.collectionVariables.set('admin_user_id', json.user.id.toString());",
+                                    "  }",
+                                    "  if (json.user.company_id) {",
+                                    "    pm.collectionVariables.set('company_id', json.user.company_id.toString());",
+                                    "  }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "03 - Admin Refresh",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_refresh_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "if (json.access) {",
+                                    "  pm.collectionVariables.set('admin_access_token', json.access);",
+                                    "}",
+                                    "if (json.refresh) {",
+                                    "  pm.collectionVariables.set('admin_refresh_token', json.refresh);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - Employee Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{emp_email}}\",\n  \"password\": \"{{emp_password}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "if (json.access) {",
+                                    "  pm.collectionVariables.set('emp_access_token', json.access);",
+                                    "}",
+                                    "if (json.refresh) {",
+                                    "  pm.collectionVariables.set('emp_refresh_token', json.refresh);",
+                                    "}",
+                                    "",
+                                    "if (json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set('emp_user_id', json.user.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "05 - Employee Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "let empId = null;",
+                                    "if (json && json.data) {",
+                                    "  if (json.data.employee_id) {",
+                                    "    empId = json.data.employee_id;",
+                                    "  } else if (json.data.employee && json.data.employee.id) {",
+                                    "    empId = json.data.employee.id;",
+                                    "  }",
+                                    "}",
+                                    "if (empId) {",
+                                    "  pm.collectionVariables.set('emp_employee_id', empId.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "01 - Notifications (Self)",
+            "item": [
+                {
+                    "name": "01 - List My Notifications (All)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/notifications?unread_only=false&page=1&limit=20",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "notifications"
+                            ],
+                            "query": [
+                                {
+                                    "key": "unread_only",
+                                    "value": "false"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "let items = [];",
+                                    "if (Array.isArray(json.data)) {",
+                                    "  items = json.data;",
+                                    "} else if (json.data && Array.isArray(json.data.items)) {",
+                                    "  items = json.data.items;",
+                                    "}",
+                                    "",
+                                    "if (items.length > 0 && items[0].id) {",
+                                    "  pm.collectionVariables.set('notification_id', items[0].id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - List My Notifications (Unread Only)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/notifications?unread_only=true&page=1&limit=20",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "notifications"
+                            ],
+                            "query": [
+                                {
+                                    "key": "unread_only",
+                                    "value": "true"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Mark Notification as Read",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/notifications/{{notification_id}}/read",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "notifications",
+                                "{{notification_id}}",
+                                "read"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - Mark All Notifications as Read",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/notifications/read-all",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "notifications",
+                                "read-all"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "02 - Self Payslips (ESS)",
+            "item": [
+                {
+                    "name": "01 - List My Payslips (Paged)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/payslips?year={{year}}&month={{month}}&page=1&limit=12",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "payslips"
+                            ],
+                            "query": [
+                                {
+                                    "key": "year",
+                                    "value": "{{year}}",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "{{month}}",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "12"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "let items = [];",
+                                    "if (json.data && Array.isArray(json.data.items)) {",
+                                    "  items = json.data.items;",
+                                    "} else if (Array.isArray(json.data)) {",
+                                    "  items = json.data;",
+                                    "}",
+                                    "",
+                                    "if (items.length > 0 && items[0].id) {",
+                                    "  pm.collectionVariables.set('self_payslip_id', items[0].id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - Get My Payslip (By Year/Month)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/payslips/by-month?year={{year}}&month={{month}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "payslips",
+                                "by-month"
+                            ],
+                            "query": [
+                                {
+                                    "key": "year",
+                                    "value": "{{year}}"
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "{{month}}"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Download My Payslip (HTML)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/payslips/{{self_payslip_id}}/download?format=html",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "payslips",
+                                "{{self_payslip_id}}",
+                                "download"
+                            ],
+                            "query": [
+                                {
+                                    "key": "format",
+                                    "value": "html"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "03 - ESS Dashboard",
+            "item": [
+                {
+                    "name": "01 - Get My ESS Dashboard",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/dashboard",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "dashboard"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:5000"
+        },
+        {
+            "key": "admin_email",
+            "value": "admin@demo.local"
+        },
+        {
+            "key": "admin_password",
+            "value": "4445"
+        },
+        {
+            "key": "emp_email",
+            "value": "omkarl@swstk.in"
+        },
+        {
+            "key": "emp_password",
+            "value": "Welcome123"
+        },
+        {
+            "key": "admin_access_token",
+            "value": ""
+        },
+        {
+            "key": "admin_refresh_token",
+            "value": ""
+        },
+        {
+            "key": "admin_user_id",
+            "value": ""
+        },
+        {
+            "key": "emp_access_token",
+            "value": ""
+        },
+        {
+            "key": "emp_refresh_token",
+            "value": ""
+        },
+        {
+            "key": "emp_user_id",
+            "value": ""
+        },
+        {
+            "key": "emp_employee_id",
+            "value": ""
+        },
+        {
+            "key": "company_id",
+            "value": ""
+        },
+        {
+            "key": "year",
+            "value": "2025"
+        },
+        {
+            "key": "month",
+            "value": "1"
+        },
+        {
+            "key": "notification_id",
+            "value": ""
+        },
+        {
+            "key": "self_payslip_id",
+            "value": ""
+        }
+    ]
+}

@@ -1,0 +1,258 @@
+# HRMS Progress Report (Report-1 → Now)
+
+
+---
+
+## 1) Project setup & modularization
+
+* Converted the backend into a **modular Flask app** (`hrms_api`) with:
+
+  * `create_app()` factory and `hrms_api/wsgi.py` for `FLASK_APP=hrms_api.wsgi:app`.
+  * Central extensions (`hrms_api/extensions.py`) and error handlers (`hrms_api/common/errors.py`).
+  * Blueprints per domain (auth, users, master companies/locations, employees, attendance/\*).
+* Cleaned duplicates (legacy `app.py`, stray model copies, etc.) and **standardized imports** so metadata loads for Alembic.
+* **CORS** enabled for `/api/*` during dev.
+
+**Config (dev defaults)**
+
+* `SECRET_KEY=dev-secret`
+* `SQLALCHEMY_DATABASE_URI=postgresql+psycopg2://postgres:4445@127.0.0.1:5432/hrms_dev`
+
+---
+
+## 2) Database & migrations (Alembic)
+
+* `alembic init migrations`
+* Key migrations created and applied:
+
+  1. `baseline` – initial empty metadata
+  2. `sync after modularization` – added `users`, `companies`, email index
+  3. `add locations master` – added `locations`
+  4. **(later)** shift assignments table
+  5. **(later)** attendance punches table
+
+> You ran `alembic upgrade head` at each step; DB now aligned with models.
+
+---
+
+## 3) Core app, health & auth (JWT + RBAC)
+
+* **Health**: `GET /api/healthz`
+* **Auth v1 (JWT)**
+
+  * `POST /api/v1/auth/login` → `{ access, refresh, user }`
+  * `POST /api/v1/auth/refresh` → `{ access }` (requires `Authorization: Bearer <refresh>`)
+  * `GET  /api/v1/auth/me` (requires `Authorization: Bearer <access>`)
+* **RBAC**: `@requires_roles("admin")` protects admin-only routes.
+
+---
+
+## 4) Masters
+
+* **Companies (CRUD)**: `/api/master/companies` (+ `GET /:id`, `PUT /:id`, `DELETE /:id`).
+* **Locations (CRUD, v1)**: `/api/v1/master/locations` (admin create/update/delete; list/get secured with access token).
+* **Departments / Designations / Grades (CRUD)**: available under `/api/v1/master/...` (admin-protected writes).
+  *You tested these in Postman (200 OK).*
+
+---
+
+## 5) Users & seed
+
+* `GET /api/users` (dev helper).
+* CLI seed: `flask seed-core` creates:
+
+  * Company `DEMO`
+  * Admin user `admin@demo.local` / password `4445`
+
+---
+
+## 6) Employees module
+
+* **Entity**: Employee (company, location, department, designation, grade, cost center, code, email, names, phone, DOJ/DOL, employment\_type, status).
+* **Endpoints**
+
+  * `GET  /api/v1/employees?companyId=&page=&limit=&q=`
+  * `POST /api/v1/employees` (admin)
+  * `GET  /api/v1/employees/{id}`
+  * `PUT  /api/v1/employees/{id}` (admin)
+  * `DELETE /api/v1/employees/{id}` (soft; admin)
+* Verified in Postman (token in headers); created employee `E-0002`, read/update/delete flows worked.
+
+---
+
+## 7) Attendance masters
+
+* **Holidays**:
+
+  * `GET  /api/v1/attendance/holidays?companyId=&year=&page=&limit=`
+  * `POST /api/v1/attendance/holidays` (admin)
+  * `DELETE /api/v1/attendance/holidays/{id}` (admin)
+    (Location-specific overrides global for same date.)
+* **Weekly Off Rules** (weekday + optional alternates):
+
+  * `GET  /api/v1/attendance/weekly-offs?companyId=&page=&limit=`
+  * `POST /api/v1/attendance/weekly-offs` (admin)
+  * `PUT  /api/v1/attendance/weekly-offs/{id}` (admin)
+  * `DELETE /api/v1/attendance/weekly-offs/{id}` (admin)
+* **Shifts** (timings, break, grace, night flag):
+
+  * `GET  /api/v1/attendance/shifts?companyId=&page=&limit=`
+  * `POST /api/v1/attendance/shifts` (admin)
+  * `GET  /api/v1/attendance/shifts/{id}`
+  * `PUT  /api/v1/attendance/shifts/{id}` (admin)
+  * `DELETE /api/v1/attendance/shifts/{id}` (admin)
+
+*All masters tested with **explicit Authorization** and full URLs in Postman.*
+
+---
+
+## 8) Shift assignments (Employee ⇄ Shift)
+
+* **Model**: `employee_shift_assignments` with `(employee_id, shift_id, start_date, end_date|null)`, unique ranges per employee.
+* **Overlap handling**: create supports `auto_close` to end the previous open range on the day before the new one; prevents conflicting ranges.
+* **Endpoints**
+
+  * `GET  /api/v1/attendance/shift-assignments?employeeId=&from=&to=&page=&limit=` (access)
+  * `POST /api/v1/attendance/shift-assignments` (admin; auto-close optional)
+  * `PUT  /api/v1/attendance/shift-assignments/{id}` (admin; no overlaps)
+  * `DELETE /api/v1/attendance/shift-assignments/{id}` (admin)
+
+---
+
+## 9) Employee month calendar (synthesis endpoint)
+
+* **GET** `/api/v1/attendance/calendar?employeeId=&year=&month=`
+  Merges **shift assignments + weekly-offs + holidays**.
+  Returns `{ days: [ { date, weekday, is_weekly_off, is_holiday, holiday_name, shift, is_working_day }], totals }`.
+  Night shifts are handled for calendar rendering.
+
+---
+
+## 10) Attendance punches + daily status
+
+* **Model**: `attendance_punches` (employee\_id, ts, kind=in|out, source, note).
+* **Punches**
+
+  * `GET  /api/v1/attendance/punches?employeeId=&from=&to=&page=&limit=` (access)
+  * `POST /api/v1/attendance/punches` (admin; default `ts=now`)
+  * `DELETE /api/v1/attendance/punches/{id}` (admin)
+* **Daily status**
+
+  * `GET  /api/v1/attendance/daily-status?employeeId=&date=YYYY-MM-DD`
+    Returns shift details, first\_in, last\_out, **work\_minutes**, **late\_minutes**, **early\_minutes**, and **status** (`Present|Partial|Absent|WeeklyOff|Holiday|NoShift`) with remarks.
+    Night shifts include next-day span for punch capture.
+
+---
+
+## 11) Postman collections delivered (all with full URLs + explicit Authorization)
+
+* **Auth + Employees (local)** – JWT + employee CRUD.
+* **Auth RBAC API** – focused auth tests.
+* **Attendance masters api (local, full URLs + auth)** – Holidays, Weekly Offs, Shifts.
+* **Attendance shift assignments api (local, full URLs + auth)** – Assignments CRUD with overlap logic.
+* **Attendance punches api (local, full URLs + auth)** – Punches & daily status.
+
+*All requests include `Authorization: Bearer {{access}}` (after you run login). Test scripts capture `{{access}}`, `{{refresh}}`, and entity IDs where useful.*
+
+---
+
+## 12) How to run (dev)
+
+```powershell
+# from apps/backend
+$env:FLASK_APP="hrms_api.wsgi:app"
+$env:FLASK_DEBUG="1"
+
+# DB migrations (first time after pulling new models)
+alembic upgrade head
+
+# seed demo data (company + admin user)
+flask seed-core
+
+# run
+flask run  # → http://127.0.0.1:5000
+```
+
+**Sanity check**
+
+```powershell
+flask routes
+# Expect: auth.*, users.*, master_companies.*, master_locations.*,
+#         employees.*, attendance.(holidays|weekly-offs|shifts|shift-assignments|punches|daily-status|calendar)
+```
+
+---
+
+## 13) API conventions (what we standardized)
+
+* **Base path**: `/api/v1/...` (some legacy `/api/master/...` kept for companies).
+* **Auth**: `Authorization: Bearer <JWT>`. `refresh` token only for `/auth/refresh`.
+* **RBAC**: admin-only for create/update/delete on masters and attendance write ops.
+* **Responses**: envelope `{ "success": true|false, "data": ..., "error": { "message": ... }, "meta": { page, limit, total } }`.
+* **Query params**: `companyId`, `page`, `limit`, search `q` where applicable.
+* **Soft delete**: used by employees (and some masters).
+* **Dates**: `YYYY-MM-DD`. Times: `HH:MM[:SS]`. Timestamps accepted as `"YYYY-MM-DD HH:MM:SS"` or ISO.
+
+---
+
+## 14) Current DB (high level)
+
+* `users` (email, password hash, full\_name, status)
+* `companies`
+* `locations`
+* `departments`, `designations`, `grades` (masters)
+* `employees`
+* `shifts`
+* `weekly_off_rules`
+* `holidays`
+* `employee_shift_assignments`
+* `attendance_punches`
+
+(Indexes added for typical filters: employee/date ranges, email, etc.)
+
+---
+
+## 15) Key fixes/learnings along the way
+
+* **SQLAlchemy dialect error** → set proper URI (`postgresql+psycopg2://...`).
+* **Alembic “not found”** → ensured models are imported inside `create_app()` (`load_all()`).
+* **401 / “Bad Authorization header”** in Postman → added explicit headers and test-time token capture.
+* **425/422 JSON issues in PowerShell** → switched to correct quoting or used Postman full URLs.
+* **Overlapping shift ranges** → added `auto_close` and strong checks in assignment endpoints.
+* **Night shifts** → calendar + daily status include cross-day span.
+
+---
+
+## 16) What’s next (recommended order)
+
+1. **Monthly roll-up**: `/attendance/monthly-status?employeeId=&year=&month=` (aggregate Present/WO/Holiday/Absent/Late).
+2. **Self-service punches**: `/attendance/punches/self` (logged-in employee; device/browser/geofence hooks).
+3. **Device ingestion**: batch endpoint to import punches from biometric devices.
+4. **Leave module (masters + requests + approvals)** with calendar validation.
+5. **RBAC tables**: persist roles/permissions (beyond decorator), map users→roles→scopes.
+6. **Audit & observability**: request IDs, structured logs, error codes, slow query logs.
+7. **Tests & CI**: pytest, factory seeds, GitHub Actions.
+8. **Perf polish**: more selective indexes, key constraints, pagination/sorting patterns.
+
+---
+
+## 17) “Memory seed” (copy/paste into a new chat)
+
+* Backend is a **Flask app** at `hrms_api` using an app factory; dev run with `FLASK_APP=hrms_api.wsgi:app`.
+* **DB**: PostgreSQL `hrms_dev` (`postgresql+psycopg2://postgres:4445@127.0.0.1:5432/hrms_dev`).
+* **Auth**: JWT access/refresh; headers are `Authorization: Bearer <token>`.
+  Admin: `admin@demo.local / 4445` (created by `flask seed-core`).
+* **Conventions**: `/api/v1/*`, JSON envelope (`success/data/error/meta`), pagination (`page/limit`), dates `YYYY-MM-DD`.
+* **Modules ready**:
+
+  * Masters: companies, locations, departments, designations, grades.
+  * Employees: list/get/create/update/soft-delete.
+  * Attendance masters: holidays, weekly off rules, shifts.
+  * Shift assignments with overlap handling.
+  * Calendar (merge shifts + weekly-offs + holidays).
+  * Punches (in/out) + daily status (Present/Partial/Absent/WO/Holiday/NoShift; late/early mins).
+* **Postman**: all collections include **full URLs** and explicit `Authorization` headers; login/refresh tests set `{{access}}`/`{{refresh}}` and entity IDs for follow-ups.
+
+---
+
+

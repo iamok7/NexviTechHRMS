@@ -1,0 +1,397 @@
+{
+    "info": {
+        "_postman_id": "b191dfa3-7d97-470c-94a5-a02f6cef01bb",
+        "name": "HRMS Payslips API",
+        "description": "API collection for HRMS Payroll Payslip feature (Admin & ESS). Includes Login.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Login (Admin)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.success && jsonData.access) {",
+                                    "    pm.collectionVariables.set(\"token\", jsonData.access);",
+                                    "    console.log(\"Token set successfully\");",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@demo.local\",\n    \"password\": \"4445\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Admin",
+            "item": [
+                {
+                    "name": "List Payslips",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/payroll/payslips?company_id=1&year=2025&month=11&page=1&limit=50",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payroll",
+                                "payslips"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "1",
+                                    "description": "Company ID"
+                                },
+                                {
+                                    "key": "year",
+                                    "value": "2025",
+                                    "description": "Year (YYYY)"
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "11",
+                                    "description": "Month (1-12)"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Page number"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "50",
+                                    "description": "Items per page"
+                                },
+                                {
+                                    "key": "employee_id",
+                                    "value": "",
+                                    "description": "Optional: Filter by Employee ID",
+                                    "disabled": true
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Single Payslip",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/payroll/payslips/:employee_id?company_id=1&year=2025&month=11",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payroll",
+                                "payslips",
+                                ":employee_id"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "year",
+                                    "value": "2025"
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "11"
+                                }
+                            ],
+                            "variable": [
+                                {
+                                    "key": "employee_id",
+                                    "value": "1",
+                                    "description": "Employee ID"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Download Payslip (HTML)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/payroll/payslips/:employee_id/download?company_id=1&year=2025&month=11&format=html",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payroll",
+                                "payslips",
+                                ":employee_id",
+                                "download"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "year",
+                                    "value": "2025"
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "11"
+                                },
+                                {
+                                    "key": "format",
+                                    "value": "html",
+                                    "description": "html or pdf"
+                                }
+                            ],
+                            "variable": [
+                                {
+                                    "key": "employee_id",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Self Service",
+            "item": [
+                {
+                    "name": "My Payslips History",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/payslips?page=1&limit=12",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "payslips"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "12"
+                                },
+                                {
+                                    "key": "year",
+                                    "value": "2025",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "11",
+                                    "disabled": true
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Download My Payslip",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/self/payslips/download?year=2025&month=11&format=html",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "self",
+                                "payslips",
+                                "download"
+                            ],
+                            "query": [
+                                {
+                                    "key": "year",
+                                    "value": "2025"
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "11"
+                                },
+                                {
+                                    "key": "format",
+                                    "value": "html"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "RGS Reports",
+            "item": [
+                {
+                    "name": "Run Statutory Compliance Report",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"params\": {\n    \"company_id\": 1,\n    \"month\": 11,\n    \"year\": 2025\n  }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rgs/reports/PAYROLL_COMPLIANCE_MONTHLY/run",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rgs",
+                                "reports",
+                                "PAYROLL_COMPLIANCE_MONTHLY",
+                                "run"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Download Report Output",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rgs/outputs/:output_id/download",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rgs",
+                                "outputs",
+                                ":output_id",
+                                "download"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "output_id",
+                                    "value": "",
+                                    "description": "Output ID from Run Report response"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000",
+            "type": "string"
+        },
+        {
+            "key": "token",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}

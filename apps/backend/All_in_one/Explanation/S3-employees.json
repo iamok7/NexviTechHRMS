@@ -1,0 +1,384 @@
+{
+    "info": {
+        "name": "HRMS – Step 3 – Employees (Core Employee CRUD)",
+        "_postman_id": "b7e9f8c4-hrms-step3-employees",
+        "description": "Step 3 of HRMS flow – Employee master CRUD and listing, using existing company/location/etc. masters.\nAssumes:\n- base_url is set (e.g. https://3.110.101.31)\n- admin_email/admin_password valid\n- company_id/location_id/etc. already created via Step 2.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "https://3.110.101.31"
+        },
+        {
+            "key": "admin_email",
+            "value": "admin@demo.local"
+        },
+        {
+            "key": "admin_password",
+            "value": "4445"
+        },
+        {
+            "key": "access_token",
+            "value": ""
+        },
+        {
+            "key": "refresh_token",
+            "value": ""
+        },
+        {
+            "key": "company_id",
+            "value": "1"
+        },
+        {
+            "key": "location_id",
+            "value": ""
+        },
+        {
+            "key": "department_id",
+            "value": ""
+        },
+        {
+            "key": "designation_id",
+            "value": ""
+        },
+        {
+            "key": "grade_id",
+            "value": ""
+        },
+        {
+            "key": "cost_center_id",
+            "value": ""
+        },
+        {
+            "key": "employee_id",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "Auth – Login (admin) – refresh access_token",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/auth/login",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "auth",
+                        "login"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+                },
+                "description": "Login as admin and store access/refresh tokens in collection variables."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "let json = {};\n",
+                            "try {\n",
+                            "  json = pm.response.json();\n",
+                            "} catch (e) {\n",
+                            "  console.log('No JSON body', e);\n",
+                            "}\n",
+                            "if (pm.response.code === 200 && json && json.data) {\n",
+                            "  const access = json.data.access || json.data.access_token;\n",
+                            "  const refresh = json.data.refresh || json.data.refresh_token;\n",
+                            "  if (access) {\n",
+                            "    pm.collectionVariables.set('access_token', access);\n",
+                            "  }\n",
+                            "  if (refresh) {\n",
+                            "    pm.collectionVariables.set('refresh_token', refresh);\n",
+                            "  }\n",
+                            "}\n",
+                            "pm.test('Login should return 200', function () {\n",
+                            "  pm.response.to.have.status(200);\n",
+                            "});\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Employees – List employees (by company)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/employees?companyId={{company_id}}&page=1&limit=20",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "employees"
+                    ],
+                    "query": [
+                        {
+                            "key": "companyId",
+                            "value": "{{company_id}}"
+                        },
+                        {
+                            "key": "page",
+                            "value": "1"
+                        },
+                        {
+                            "key": "limit",
+                            "value": "20"
+                        }
+                    ]
+                },
+                "description": "List employees belonging to the given company. Uses pagination (page/limit)."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Employees list 200', function () {\n",
+                            "  pm.response.to.have.status(200);\n",
+                            "});\n",
+                            "let json = {};\n",
+                            "try { json = pm.response.json(); } catch(e) {}\n",
+                            "if (json && json.data && Array.isArray(json.data.items) && json.data.items.length > 0) {\n",
+                            "  const first = json.data.items[0];\n",
+                            "  if (first.id) {\n",
+                            "    pm.collectionVariables.set('employee_id', first.id.toString());\n",
+                            "  }\n",
+                            "}\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Employees – Create employee",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/employees",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "employees"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"company_id\": {{company_id}},\n  \"location_id\": {{location_id}},\n  \"department_id\": {{department_id}},\n  \"designation_id\": {{designation_id}},\n  \"grade_id\": {{grade_id}},\n  \"cost_center_id\": {{cost_center_id}},\n  \"code\": \"DEMO-E001\",\n  \"email\": \"demo.employee1@demo.local\",\n  \"first_name\": \"Demo\",\n  \"last_name\": \"Employee\",\n  \"phone\": \"9876543210\",\n  \"doj\": \"2025-01-01\",\n  \"employment_type\": \"PERMANENT\",\n  \"status\": \"ACTIVE\"\n}"
+                },
+                "description": "Create a new employee under the selected company/location/department etc. Make sure the *_id variables are set to valid master IDs."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Create employee 201/200', function () {\n",
+                            "  pm.expect([200,201]).to.include(pm.response.code);\n",
+                            "});\n",
+                            "let json = {};\n",
+                            "try { json = pm.response.json(); } catch(e) {}\n",
+                            "if (json && json.data) {\n",
+                            "  const emp = json.data;\n",
+                            "  if (emp.id) {\n",
+                            "    pm.collectionVariables.set('employee_id', emp.id.toString());\n",
+                            "  }\n",
+                            "  if (emp.email) {\n",
+                            "    pm.collectionVariables.set('employee_email', emp.email);\n",
+                            "  }\n",
+                            "}\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Employees – Get employee by id",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "employees",
+                        "{{employee_id}}"
+                    ]
+                },
+                "description": "Fetch a single employee by ID (uses {{employee_id}} from previous calls)."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Get employee 200', function () {\n",
+                            "  pm.response.to.have.status(200);\n",
+                            "});\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Employees – Update employee (PUT)",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "employees",
+                        "{{employee_id}}"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"first_name\": \"DemoUpdated\",\n  \"last_name\": \"Employee\",\n  \"phone\": \"9999999999\",\n  \"status\": \"ACTIVE\"\n}"
+                },
+                "description": "Update basic details (first_name, phone, etc) of an existing employee."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Update employee 200', function () {\n",
+                            "  pm.response.to.have.status(200);\n",
+                            "});\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Employees – Soft delete employee",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "employees",
+                        "{{employee_id}}"
+                    ]
+                },
+                "description": "Soft-delete an employee (typically sets status/flag instead of dropping the row)."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Delete employee 200/204', function () {\n",
+                            "  pm.expect([200,204]).to.include(pm.response.code);\n",
+                            "});\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        }
+    ]
+}

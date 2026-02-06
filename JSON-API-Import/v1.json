@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "HRMS \u2013 Attendance (ready-to-run)",
+    "_postman_id": "hrms-attendance-20251013115846",
+    "description": "Postman collection for HRMS attendance (login saves token to collection).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000/api/v1"
+    },
+    {
+      "key": "authToken",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (get JWT & save token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in and stores access_token as {{authToken}} at the collection level."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "let data = {}; try { data = pm.response.json(); } catch (e) {}",
+                  "if (data && data.access_token) {",
+                  "  pm.collectionVariables.set('authToken', data.access_token);",
+                  "  console.log('authToken saved to collection');",
+                  "} else { console.warn('No access_token in response'); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Who am I (verify token)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        {
+          "name": "Import \u2013 CSV/XLSX",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employees/attendance/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "employees",
+                "attendance",
+                "import"
+              ]
+            },
+            "description": "Requires perm attendance.import and role admin/hr."
+          },
+          "response": []
+        },
+        {
+          "name": "Daily \u2013 Org/Team view",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employees/attendance/daily?date=2025-10-10&include_absent=true&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "employees",
+                "attendance",
+                "daily"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2025-10-10"
+                },
+                {
+                  "key": "include_absent",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Requires role admin/hr/manager and perm attendance.read."
+          },
+          "response": []
+        },
+        {
+          "name": "Me \u2013 Self attendance (by date)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employees/attendance/me?date=2025-10-10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "employees",
+                "attendance",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2025-10-10"
+                }
+              ]
+            },
+            "description": "Requires role employee and perm attendance.read."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

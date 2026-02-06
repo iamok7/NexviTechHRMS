@@ -1,0 +1,260 @@
+Nice, now we’re in the “document everything properly” phase 😄
+Step 1 = **Auth & Session**. I’ll give you a ready-to-import Postman collection (v2.1) just for this step, with:
+
+* `{{base_url}}`, `{{admin_email}}`, `{{admin_password}}` variables
+* Login request that **stores JWT into `{{access_token}}`**
+* Collection-level Bearer auth using `{{access_token}}` so all future steps auto-use it
+
+You can save this as `hrms_step1_auth.json` and import into Postman.
+
+---
+
+## 🔹 Step-1 Postman Collection JSON (Auth & Session)
+
+```json
+{
+  "info": {
+    "_postman_id": "f5b8f8f0-2c2b-4b6f-9c0b-hrms-step1-auth",
+    "name": "HRMS – Step 1 – Auth & Session",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_exported_using": "Postman/11.x"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://3.110.101.31",
+      "type": "string"
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@demo.local",
+      "type": "string"
+    },
+    {
+      "key": "admin_password",
+      "value": "4445",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 – Auth & Session",
+      "item": [
+        {
+          "name": "Health – GET /api/healthz",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/healthz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "healthz"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Admin) – POST /api/v1/auth/login",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Admin login using email + password.\n\nOn success, this request stores the JWT access token into the environment variable `access_token`. All other requests in this collection (and future steps) use Bearer {{access_token}} automatically."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Parse response and store JWT in environment as access_token",
+                  "if (!pm.response) {",
+                  "  return;",
+                  "}",
+                  "",
+                  "if (pm.response.code !== 200) {",
+                  "  console.log('Login failed with status', pm.response.code);",
+                  "  pm.test('Login should return HTTP 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "  });",
+                  "  return;",
+                  "}",
+                  "",
+                  "let jsonData;",
+                  "try {",
+                  "  jsonData = pm.response.json();",
+                  "} catch (e) {",
+                  "  console.log('Failed to parse JSON:', e);",
+                  "  return;",
+                  "}",
+                  "",
+                  "// Common patterns: { access_token: '...', refresh_token: '...' } or { token: '...' }",
+                  "let token = jsonData.access_token || jsonData.token || jsonData.jwt;",
+                  "",
+                  "if (!token) {",
+                  "  console.log('No access_token/token field found in login response:', jsonData);",
+                  "  pm.test('Login response should contain an access token', function () {",
+                  "    pm.expect(token, 'token field').to.exist;",
+                  "  });",
+                  "} else {",
+                  "  pm.environment.set('access_token', token);",
+                  "  console.log('Saved access_token to environment');",
+                  "}",
+                  "",
+                  "// Optionally store some user info if present",
+                  "if (jsonData.user) {",
+                  "  if (jsonData.user.id !== undefined) {",
+                  "    pm.environment.set('current_user_id', String(jsonData.user.id));",
+                  "  }",
+                  "  if (jsonData.user.email) {",
+                  "    pm.environment.set('current_user_email', jsonData.user.email);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who Am I – GET /api/v1/auth/me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Returns the currently logged-in user based on Bearer {{access_token}}.\n\nUse this after a successful Login to verify that JWT + RBAC are working."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## 🔍 What this Step-1 collection does
+
+1. **Health – `/api/healthz`**
+
+   * No auth.
+   * Just confirms Nginx + Gunicorn + Flask app are alive.
+   * You already use this from curl on the server – this is same thing inside Postman.
+
+2. **Login (Admin) – `/api/v1/auth/login`**
+
+   * Uses `{{admin_email}}` and `{{admin_password}}` variables.
+   * Expects JSON like `{ "access_token": "…" , "user": {...} }` (or similar).
+   * Test script:
+
+     * Parses response.
+     * Extracts `access_token` / `token` / `jwt`.
+     * Saves it to **environment** as `access_token`.
+     * Also optionally stores `current_user_id` / `current_user_email` if present.
+
+3. **Collection-level Auth**
+
+   * At the top-level, the collection has `auth: bearer {{access_token}}`.
+   * So **all other requests** (Step-2, Step-3, etc. collections that you’ll add under this one or duplicate this auth pattern) will automatically send:
+
+     ```http
+     Authorization: Bearer <value of access_token>
+     ```
+   * You don’t need to manually copy the token.
+
+4. **Who Am I – `/api/v1/auth/me`**
+
+   * Uses Bearer `{{access_token}}`.
+   * Shows which user/roles you got from that JWT.
+   * This is your sanity-check that login + RBAC are working before we touch masters/attendance/payroll.
+
+---
+
+## How to use it
+
+1. Save JSON as `hrms_step1_auth.json`.
+2. In Postman → **Import** → select file.
+3. Create/choose environment (e.g. `HRMS-Server`), and make sure it has:
+
+   * `base_url` = `https://3.110.101.31`
+   * `admin_email` = your admin email (e.g. `admin@demo.local`)
+   * `admin_password` = your password
+4. Run requests in this order:
+
+   1. **Health – GET /api/healthz**
+   2. **Login (Admin)** → check Tests tab log that token got saved
+   3. **Who Am I** → should return your admin user with roles (admin).
+
+Once this is all good, we’ll do **Step-2 JSON** for Org + Masters (companies, locations, departments, grades, cost-centers, etc.) and wire it to the same `{{access_token}}` flow.

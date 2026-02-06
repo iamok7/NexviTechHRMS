@@ -1,0 +1,558 @@
+{
+    "info": {
+        "name": "HRMS – Step 4 – Attendance Masters (Weekly Off + Holidays)",
+        "_postman_id": "hrms-step4-attendance-masters-2025",
+        "description": "Step 4 of HRMS flow – Attendance masters: Weekly Off rules and Holidays.\nAssumes:\n- base_url set (e.g. https://3.110.101.31)\n- admin_email/admin_password valid\n- company_id/location_id already known from Step 2.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "https://3.110.101.31"
+        },
+        {
+            "key": "admin_email",
+            "value": "admin@demo.local"
+        },
+        {
+            "key": "admin_password",
+            "value": "4445"
+        },
+        {
+            "key": "access_token",
+            "value": ""
+        },
+        {
+            "key": "refresh_token",
+            "value": ""
+        },
+        {
+            "key": "company_id",
+            "value": "1"
+        },
+        {
+            "key": "location_id",
+            "value": "1"
+        },
+        {
+            "key": "weekly_off_id",
+            "value": ""
+        },
+        {
+            "key": "holiday_id",
+            "value": ""
+        },
+        {
+            "key": "year",
+            "value": "2025"
+        }
+    ],
+    "item": [
+        {
+            "name": "Auth – Login (admin) – refresh tokens",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/auth/login",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "auth",
+                        "login"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+                },
+                "description": "Login as admin and store access_token / refresh_token for subsequent Attendance masters APIs."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "let json = {};\n",
+                            "try { json = pm.response.json(); } catch (e) { console.log('No JSON', e); }\n",
+                            "if (pm.response.code === 200 && json && json.data) {\n",
+                            "  const access = json.data.access || json.data.access_token;\n",
+                            "  const refresh = json.data.refresh || json.data.refresh_token;\n",
+                            "  if (access) pm.collectionVariables.set('access_token', access);\n",
+                            "  if (refresh) pm.collectionVariables.set('refresh_token', refresh);\n",
+                            "}\n",
+                            "pm.test('Login should return 200', function () {\n",
+                            "  pm.response.to.have.status(200);\n",
+                            "});\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Weekly Off – List (by company/location)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/masters/weekly-off?companyId={{company_id}}&locationId={{location_id}}&page=1&limit=50",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "masters",
+                        "weekly-off"
+                    ],
+                    "query": [
+                        {
+                            "key": "companyId",
+                            "value": "{{company_id}}"
+                        },
+                        {
+                            "key": "locationId",
+                            "value": "{{location_id}}"
+                        },
+                        {
+                            "key": "page",
+                            "value": "1"
+                        },
+                        {
+                            "key": "limit",
+                            "value": "50"
+                        }
+                    ]
+                },
+                "description": "List weekly-off rules for given company/location. Uses new masters endpoint `/attendance/masters/weekly-off`."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Weekly off list 200', function () {\n",
+                            "  pm.response.to.have.status(200);\n",
+                            "});\n",
+                            "let json = {};\n",
+                            "try { json = pm.response.json(); } catch(e) {}\n",
+                            "if (json && json.data) {\n",
+                            "  const items = json.data.items || json.data || [];\n",
+                            "  if (Array.isArray(items) && items.length > 0) {\n",
+                            "    const first = items[0];\n",
+                            "    if (first.id) pm.collectionVariables.set('weekly_off_id', first.id.toString());\n",
+                            "  }\n",
+                            "}\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Weekly Off – Create (e.g. Sunday for a location)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/masters/weekly-off",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "masters",
+                        "weekly-off"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"company_id\": {{company_id}},\n  \"location_id\": {{location_id}},\n  \"weekday\": 6,\n  \"is_active\": true\n}"
+                },
+                "description": "Create weekly-off rule. `weekday` usually 0=Mon..6=Sun – here 6 = Sunday (same as seed script logic)."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Create weekly off 201/200', function () {\n",
+                            "  pm.expect([200,201]).to.include(pm.response.code);\n",
+                            "});\n",
+                            "let json = {};\n",
+                            "try { json = pm.response.json(); } catch(e) {}\n",
+                            "if (json && json.data && json.data.id) {\n",
+                            "  pm.collectionVariables.set('weekly_off_id', json.data.id.toString());\n",
+                            "}\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Weekly Off – Update (e.g. change weekday)",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/masters/weekly-off/{{weekly_off_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "masters",
+                        "weekly-off",
+                        "{{weekly_off_id}}"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"weekday\": 5,\n  \"is_active\": true\n}"
+                },
+                "description": "Update existing weekly-off rule – example: change from Sunday(6) to Saturday(5)."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Update weekly off 200', function () {\n",
+                            "  pm.response.to.have.status(200);\n",
+                            "});\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Weekly Off – Delete",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/masters/weekly-off/{{weekly_off_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "masters",
+                        "weekly-off",
+                        "{{weekly_off_id}}"
+                    ]
+                },
+                "description": "Delete/disable weekly-off rule. Actual behavior depends on backend (soft/hard delete)."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Delete weekly off 200/204', function () {\n",
+                            "  pm.expect([200,204]).to.include(pm.response.code);\n",
+                            "});\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Holidays – List (by company + year)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/masters/holidays?companyId={{company_id}}&year={{year}}&page=1&limit=50",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "masters",
+                        "holidays"
+                    ],
+                    "query": [
+                        {
+                            "key": "companyId",
+                            "value": "{{company_id}}"
+                        },
+                        {
+                            "key": "year",
+                            "value": "{{year}}"
+                        },
+                        {
+                            "key": "page",
+                            "value": "1"
+                        },
+                        {
+                            "key": "limit",
+                            "value": "50"
+                        }
+                    ]
+                },
+                "description": "List holiday masters for a given company and year (Republic Day, Independence Day etc as per seed script)."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Holidays list 200', function () {\n",
+                            "  pm.response.to.have.status(200);\n",
+                            "});\n",
+                            "let json = {};\n",
+                            "try { json = pm.response.json(); } catch(e) {}\n",
+                            "if (json && json.data) {\n",
+                            "  const items = json.data.items || json.data || [];\n",
+                            "  if (Array.isArray(items) && items.length > 0) {\n",
+                            "    const first = items[0];\n",
+                            "    if (first.id) pm.collectionVariables.set('holiday_id', first.id.toString());\n",
+                            "  }\n",
+                            "}\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Holidays – Create",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/masters/holidays",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "masters",
+                        "holidays"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"company_id\": {{company_id}},\n  \"date\": \"2025-12-25\",\n  \"name\": \"Christmas\",\n  \"location_id\": null\n}"
+                },
+                "description": "Create a new Holiday. `location_id = null` म्हणजे company-wide holiday. If backend supports, you can pass specific location_id for location-specific holidays."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Create holiday 201/200', function () {\n",
+                            "  pm.expect([200,201]).to.include(pm.response.code);\n",
+                            "});\n",
+                            "let json = {};\n",
+                            "try { json = pm.response.json(); } catch(e) {}\n",
+                            "if (json && json.data && json.data.id) {\n",
+                            "  pm.collectionVariables.set('holiday_id', json.data.id.toString());\n",
+                            "}\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Holidays – Update",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/masters/holidays/{{holiday_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "masters",
+                        "holidays",
+                        "{{holiday_id}}"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"name\": \"Christmas (Updated)\",\n  \"date\": \"2025-12-25\"\n}"
+                },
+                "description": "Update holiday name/date. Typically used by HR to fix calendar mistakes."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Update holiday 200', function () {\n",
+                            "  pm.response.to.have.status(200);\n",
+                            "});\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Holidays – Delete",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/masters/holidays/{{holiday_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "masters",
+                        "holidays",
+                        "{{holiday_id}}"
+                    ]
+                },
+                "description": "Delete/disable holiday record."
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Delete holiday 200/204', function () {\n",
+                            "  pm.expect([200,204]).to.include(pm.response.code);\n",
+                            "});\n"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        }
+    ]
+}

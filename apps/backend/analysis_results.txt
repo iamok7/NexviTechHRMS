@@ -1,0 +1,264 @@
+
+==================================================
+ANALYZING: 6.NEXVITECH COMPLIANCE WORKING SEPT-2025.xlsx
+==================================================
+Sheet Names: ['WORKING SEPT 2025', 'EPF SEPT 2025', 'EPF A-Z SEPT 2025', 'EPF A-Z SEPT 2025 PT', 'ESIC SEPT 2025', 'ESIC A-Z SEPT 2025', 'ESIC AUG 25 MAIN CODE', 'ESIC SEPT 25 MAIN CODE']
+
+--- SHEET: WORKING SEPT 2025 ---
+Columns:
+  - NEXVITECH INDIA PVT LTD
+  - Unnamed: 1
+  - Unnamed: 2
+  - Unnamed: 3
+  - Unnamed: 4
+  - Unnamed: 5
+  - Unnamed: 6
+  - Unnamed: 7
+  - Unnamed: 8
+  - Unnamed: 9
+  - Unnamed: 10
+  - Unnamed: 11
+  - Unnamed: 12
+  - Unnamed: 13
+  - Unnamed: 14
+  - Unnamed: 15
+  - Unnamed: 16
+  - Unnamed: 17
+  - Unnamed: 18
+  - Unnamed: 19
+  - Unnamed: 20
+  - Unnamed: 21
+
+Sample Data (First 2 rows):
+   NEXVITECH INDIA PVT LTD Unnamed: 1 Unnamed: 2 Unnamed: 3 Unnamed: 4 Unnamed: 5 Unnamed: 6 Unnamed: 7 Unnamed: 8 Unnamed: 9                      Unnamed: 10                  Unnamed: 11 Unnamed: 12 Unnamed: 13 Unnamed: 14    Unnamed: 15      Unnamed: 16             Unnamed: 17        Unnamed: 18  Unnamed: 19  Unnamed: 20     Unnamed: 21
+0  WORKING SHEET SEPT-2025        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN                              NaN                          NaN         NaN         NaN         NaN            NaN              NaN                     NaN                NaN          NaN          NaN              PT
+1                  SR. NO.  EMP CODE        NAME        UAN       ESIC  MOBILE NO  AADHAR NO      DAYS   PAID DAYS   NCP DAYS  GROSS WAGES(esic Deduct Amount)  ROUND WITH ESIC PAID AMOUNT     ESIC 4%     COMPANY    PF WAGES  ROUND FOR EPF  PF EMPLOYEE 12%  PENSION EMPLOYER 8.33%  PF EMPLOYER 3.67%          NaN          NaN  PT CALCULATION
+
+--- SHEET: EPF SEPT 2025 ---
+Columns:
+  - NEXVITECH INDIA PVT LTD
+  - Unnamed: 1
+  - Unnamed: 2
+  - Unnamed: 3
+  - Unnamed: 4
+  - Unnamed: 5
+  - Unnamed: 6
+  - Unnamed: 7
+  - Unnamed: 8
+  - Unnamed: 9
+  - Unnamed: 10
+  - Unnamed: 11
+  - Unnamed: 12
+  - Unnamed: 13
+  - Unnamed: 14
+  - Unnamed: 15
+  - Unnamed: 16
+  - Unnamed: 17
+  - Unnamed: 18
+  - Unnamed: 19
+  - Unnamed: 20
+  - Unnamed: 21
+
+Sample Data (First 2 rows):
+   NEXVITECH INDIA PVT LTD Unnamed: 1 Unnamed: 2 Unnamed: 3 Unnamed: 4 Unnamed: 5 Unnamed: 6 Unnamed: 7 Unnamed: 8 Unnamed: 9                      Unnamed: 10                  Unnamed: 11 Unnamed: 12 Unnamed: 13 Unnamed: 14    Unnamed: 15      Unnamed: 16             Unnamed: 17        Unnamed: 18  Unnamed: 19  Unnamed: 20     Unnamed: 21
+0  WORKING SHEET SEPT-2025        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN                              NaN                          NaN         NaN         NaN         NaN            NaN              NaN                     NaN                NaN          NaN          NaN              PT
+1                  SR. NO.  EMP CODE        NAME        UAN       ESIC  MOBILE NO  AADHAR NO      DAYS   PAID DAYS   NCP DAYS  GROSS WAGES(esic Deduct Amount)  ROUND WITH ESIC PAID AMOUNT     ESIC 4%     COMPANY    PF WAGES  ROUND FOR EPF  PF EMPLOYEE 12%  PENSION EMPLOYER 8.33%  PF EMPLOYER 3.67%          NaN          NaN  PT CALCULATION
+
+--- SHEET: EPF A-Z SEPT 2025 ---
+Columns:
+  - NEXVITECH INDIA PVT LTD
+  - Unnamed: 1
+  - Unnamed: 2
+  - Unnamed: 3
+  - Unnamed: 4
+  - Unnamed: 5
+  - Unnamed: 6
+  - Unnamed: 7
+  - Unnamed: 8
+  - Unnamed: 9
+  - Unnamed: 10
+  - Unnamed: 11
+  - Unnamed: 12
+  - Unnamed: 13
+  - Unnamed: 14
+  - Unnamed: 15
+  - Unnamed: 16
+  - Unnamed: 17
+  - Unnamed: 18
+  - Unnamed: 19
+  - Unnamed: 20
+  - Unnamed: 21
+
+Sample Data (First 2 rows):
+   NEXVITECH INDIA PVT LTD Unnamed: 1 Unnamed: 2 Unnamed: 3 Unnamed: 4 Unnamed: 5 Unnamed: 6 Unnamed: 7 Unnamed: 8 Unnamed: 9                      Unnamed: 10                  Unnamed: 11 Unnamed: 12 Unnamed: 13 Unnamed: 14    Unnamed: 15      Unnamed: 16             Unnamed: 17        Unnamed: 18  Unnamed: 19  Unnamed: 20     Unnamed: 21
+0  WORKING SHEET SEPT-2025        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN                              NaN                          NaN         NaN         NaN         NaN            NaN              NaN                     NaN                NaN          NaN          NaN              PT
+1                  SR. NO.  EMP CODE        NAME        UAN       ESIC  MOBILE NO  AADHAR NO      DAYS   PAID DAYS   NCP DAYS  GROSS WAGES(esic Deduct Amount)  ROUND WITH ESIC PAID AMOUNT     ESIC 4%     COMPANY    PF WAGES  ROUND FOR EPF  PF EMPLOYEE 12%  PENSION EMPLOYER 8.33%  PF EMPLOYER 3.67%          NaN          NaN  PT CALCULATION
+
+--- SHEET: EPF A-Z SEPT 2025 PT ---
+Columns:
+  - NEXVITECH INDIA PVT LTD
+  - Unnamed: 1
+  - Unnamed: 2
+  - Unnamed: 3
+  - Unnamed: 4
+  - Unnamed: 5
+  - Unnamed: 6
+  - Unnamed: 7
+  - Unnamed: 8
+  - Unnamed: 9
+  - Unnamed: 10
+  - Unnamed: 11
+  - Unnamed: 12
+  - Unnamed: 13
+  - Unnamed: 14
+  - Unnamed: 15
+  - Unnamed: 16
+  - Unnamed: 17
+  - Unnamed: 18
+  - Unnamed: 19
+  - Unnamed: 20
+  - Unnamed: 21
+
+Sample Data (First 2 rows):
+   NEXVITECH INDIA PVT LTD Unnamed: 1 Unnamed: 2 Unnamed: 3 Unnamed: 4 Unnamed: 5 Unnamed: 6 Unnamed: 7 Unnamed: 8 Unnamed: 9                      Unnamed: 10                  Unnamed: 11 Unnamed: 12 Unnamed: 13 Unnamed: 14    Unnamed: 15      Unnamed: 16             Unnamed: 17        Unnamed: 18  Unnamed: 19  Unnamed: 20     Unnamed: 21
+0  WORKING SHEET SEPT-2025        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN                              NaN                          NaN         NaN         NaN         NaN            NaN              NaN                     NaN                NaN          NaN          NaN              PT
+1                  SR. NO.  EMP CODE        NAME        UAN       ESIC  MOBILE NO  AADHAR NO      DAYS   PAID DAYS   NCP DAYS  GROSS WAGES(esic Deduct Amount)  ROUND WITH ESIC PAID AMOUNT     ESIC 4%     COMPANY    PF WAGES  ROUND FOR EPF  PF EMPLOYEE 12%  PENSION EMPLOYER 8.33%  PF EMPLOYER 3.67%          NaN          NaN  PT CALCULATION
+
+--- SHEET: ESIC SEPT 2025 ---
+Columns:
+  - NEXVITECH INDIA PVT LTD
+  - Unnamed: 1
+  - Unnamed: 2
+  - Unnamed: 3
+  - Unnamed: 4
+  - Unnamed: 5
+  - Unnamed: 6
+  - Unnamed: 7
+  - Unnamed: 8
+  - Unnamed: 9
+  - Unnamed: 10
+  - Unnamed: 11
+  - Unnamed: 12
+  - Unnamed: 13
+  - Unnamed: 14
+  - Unnamed: 15
+  - Unnamed: 16
+  - Unnamed: 17
+  - Unnamed: 18
+  - Unnamed: 19
+  - Unnamed: 20
+  - Unnamed: 21
+
+Sample Data (First 2 rows):
+   NEXVITECH INDIA PVT LTD Unnamed: 1 Unnamed: 2 Unnamed: 3 Unnamed: 4 Unnamed: 5 Unnamed: 6 Unnamed: 7 Unnamed: 8 Unnamed: 9                      Unnamed: 10                  Unnamed: 11 Unnamed: 12 Unnamed: 13 Unnamed: 14    Unnamed: 15      Unnamed: 16             Unnamed: 17        Unnamed: 18  Unnamed: 19  Unnamed: 20     Unnamed: 21
+0  WORKING SHEET SEPT-2025        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN                              NaN                          NaN         NaN         NaN         NaN            NaN              NaN                     NaN                NaN          NaN          NaN              PT
+1                  SR. NO.  EMP CODE        NAME        UAN       ESIC  MOBILE NO  AADHAR NO      DAYS   PAID DAYS   NCP DAYS  GROSS WAGES(esic Deduct Amount)  ROUND WITH ESIC PAID AMOUNT     ESIC 4%     COMPANY    PF WAGES  ROUND FOR EPF  PF EMPLOYEE 12%  PENSION EMPLOYER 8.33%  PF EMPLOYER 3.67%          NaN          NaN  PT CALCULATION
+
+--- SHEET: ESIC A-Z SEPT 2025 ---
+Columns:
+  - NEXVITECH INDIA PVT LTD
+  - Unnamed: 1
+  - Unnamed: 2
+  - Unnamed: 3
+  - Unnamed: 4
+  - Unnamed: 5
+  - Unnamed: 6
+  - Unnamed: 7
+  - Unnamed: 8
+  - Unnamed: 9
+  - Unnamed: 10
+  - Unnamed: 11
+  - Unnamed: 12
+  - Unnamed: 13
+  - Unnamed: 14
+  - Unnamed: 15
+  - Unnamed: 16
+  - Unnamed: 17
+  - Unnamed: 18
+  - Unnamed: 19
+  - Unnamed: 20
+  - Unnamed: 21
+
+Sample Data (First 2 rows):
+   NEXVITECH INDIA PVT LTD Unnamed: 1 Unnamed: 2 Unnamed: 3 Unnamed: 4 Unnamed: 5 Unnamed: 6 Unnamed: 7 Unnamed: 8 Unnamed: 9                      Unnamed: 10                  Unnamed: 11 Unnamed: 12 Unnamed: 13 Unnamed: 14    Unnamed: 15      Unnamed: 16             Unnamed: 17        Unnamed: 18  Unnamed: 19  Unnamed: 20     Unnamed: 21
+0  WORKING SHEET SEPT-2025        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN        NaN                              NaN                          NaN         NaN         NaN         NaN            NaN              NaN                     NaN                NaN          NaN          NaN              PT
+1                  SR. NO.  EMP CODE        NAME        UAN       ESIC  MOBILE NO  AADHAR NO      DAYS   PAID DAYS   NCP DAYS  GROSS WAGES(esic Deduct Amount)  ROUND WITH ESIC PAID AMOUNT     ESIC 4%     COMPANY    PF WAGES  ROUND FOR EPF  PF EMPLOYEE 12%  PENSION EMPLOYER 8.33%  PF EMPLOYER 3.67%          NaN          NaN  PT CALCULATION
+
+--- SHEET: ESIC AUG 25 MAIN CODE ---
+Columns:
+  - SR NO
+  - NAME 
+  - ESIC NO
+  - DOJ
+  - PAID DAYS 
+  - GROSS
+  - REMARK
+  - Unnamed: 7
+  - Unnamed: 8
+  - Unnamed: 9
+  - NAME .1
+  - ESIC NO.1
+  - PAID DAYS .1
+  - GROSS.1
+  - SITE
+  - Unnamed: 15
+  - Invalid IP Numbers
+
+Sample Data (First 2 rows):
+   SR NO                   NAME      ESIC NO        DOJ  PAID DAYS   GROSS  REMARK  Unnamed: 7  Unnamed: 8  Unnamed: 9                NAME .1   ESIC NO.1  PAID DAYS .1  GROSS.1             SITE  Unnamed: 15  Invalid IP Numbers
+0      1      SUNIL RAMESH KEDAR  3314632560 2022-12-08          26  20030     NaN         NaN         NaN         NaN  AADITYA BABAN MALPOTE  3316495172            18    13247  CIE MAHINDRA K1          NaN                 NaN
+1      2  DIPAK SAMADHAN KHARATE  3314809030 2023-02-03          26  20030     NaN         NaN         NaN         NaN           AAJAD KESARI  3317353028            24    16035          GESTAMP          NaN        3.314844e+09
+
+--- SHEET: ESIC SEPT 25 MAIN CODE ---
+Columns:
+  - SR NO
+  - NAME 
+  - ESIC NO
+  - DOJ
+  - PAID DAYS 
+  - GROSS
+  - REMARK
+  - Unnamed: 7
+  - Unnamed: 8
+  - Unnamed: 9
+  - NAME .1
+  - ESIC NO.1
+  - PAID DAYS .1
+  - GROSS.1
+  - SITE
+  - Unnamed: 15
+  - Invalid IP Numbers
+
+Sample Data (First 2 rows):
+   SR NO                   NAME      ESIC NO        DOJ  PAID DAYS   GROSS  REMARK  Unnamed: 7  Unnamed: 8  Unnamed: 9                NAME .1   ESIC NO.1  PAID DAYS .1  GROSS.1             SITE  Unnamed: 15  Invalid IP Numbers
+0      1      SUNIL RAMESH KEDAR  3314632560 2022-12-08          26  20030     NaN         NaN         NaN         NaN  AADITYA BABAN MALPOTE  3316495172             8     5888  CIE MAHINDRA K1          NaN                 NaN
+1      2  DIPAK SAMADHAN KHARATE  3314809030 2023-02-03          26  20030     NaN         NaN         NaN         NaN            AAFTAB ALAM  3317981428             2     1583             GLAT          NaN        3.318037e+09
+
+==================================================
+ANALYZING: 21_ATTENDANCE_MONTHLY_20251126_123246.xlsx
+==================================================
+Sheet Names: ['Sheet']
+
+--- SHEET: Sheet ---
+Columns:
+  - employee_id
+  - emp_code
+  - employee_name
+  - department
+  - designation
+  - location
+  - year
+  - month
+  - days_in_month
+  - present_days
+  - absent_days
+  - leave_days
+  - weekly_off_days
+  - holiday_days
+  - lop_days
+  - ot_hours
+
+Sample Data (First 2 rows):
+   employee_id   emp_code employee_name   department designation   location  year  month  days_in_month  present_days  absent_days  leave_days  weekly_off_days  holiday_days  lop_days  ot_hours
+0          106  DEMO-0001   Riya Chopra  Engineering        Lead  Bangalore  2025     11             19            15            4           0               10             1         4         0
+1          107  DEMO-0002    Diya Patel  Engineering        Lead      Delhi  2025     11             19            18            1           0               10             1         1         0

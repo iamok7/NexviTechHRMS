@@ -1,0 +1,280 @@
+{
+    "info": {
+        "_postman_id": "70d52942-1a05-4051-83a3-0d7e65f52cd4",
+        "name": "HRMS – Step 5 – Attendance & Reports",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "01 – Login (JWT)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/auth/login",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "auth",
+                        "login"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"admin\"\n}"
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "if (pm.response.code === 200) {",
+                            "  var json = pm.response.json();",
+                            "  if (json && json.access) {",
+                            "    pm.collectionVariables.set(\"auth_token\", json.access);",
+                            "    console.log(\"Saved auth_token from login response\");",
+                            "  } else {",
+                            "    console.warn(\"No access token in response\");",
+                            "  }",
+                            "} else {",
+                            "  console.error(\"Login failed with status\", pm.response.code);",
+                            "}"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "02 – Attendance punches (date range)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{auth_token}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/punches?companyId={{company_id}}&fromDate=2025-10-01&toDate=2025-10-31&page=1&limit=50",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "punches"
+                    ],
+                    "query": [
+                        {
+                            "key": "companyId",
+                            "value": "{{company_id}}"
+                        },
+                        {
+                            "key": "fromDate",
+                            "value": "2025-10-01"
+                        },
+                        {
+                            "key": "toDate",
+                            "value": "2025-10-31"
+                        },
+                        {
+                            "key": "page",
+                            "value": "1"
+                        },
+                        {
+                            "key": "limit",
+                            "value": "50"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "03 – Attendance calendar for employee",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{auth_token}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/attendance/calendar/employee?companyId={{company_id}}&employeeId={{employee_id}}&year={{report_year}}&month={{report_month}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "attendance",
+                        "calendar",
+                        "employee"
+                    ],
+                    "query": [
+                        {
+                            "key": "companyId",
+                            "value": "{{company_id}}"
+                        },
+                        {
+                            "key": "employeeId",
+                            "value": "{{employee_id}}"
+                        },
+                        {
+                            "key": "year",
+                            "value": "{{report_year}}"
+                        },
+                        {
+                            "key": "month",
+                            "value": "{{report_month}}"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "04 – RGS: list attendance reports",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{auth_token}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/rgs/reports?category=attendance&active_only=true",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "rgs",
+                        "reports"
+                    ],
+                    "query": [
+                        {
+                            "key": "category",
+                            "value": "attendance"
+                        },
+                        {
+                            "key": "active_only",
+                            "value": "true"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "05 – RGS: run attendance_monthly_summary",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{auth_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/rgs/reports/attendance_monthly_summary/run",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "rgs",
+                        "reports",
+                        "attendance_monthly_summary",
+                        "run"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"params\": {\n    \"year\": \"{{report_year}}\",\n    \"month\": \"{{report_month}}\",\n    \"company_id\": \"{{company_id}}\"\n  }\n}"
+                }
+            }
+        },
+        {
+            "name": "06 – RGS: run payroll_monthly_summary",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{auth_token}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/v1/rgs/reports/payroll_monthly_summary/run",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "v1",
+                        "rgs",
+                        "reports",
+                        "payroll_monthly_summary",
+                        "run"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"params\": {\n    \"year\": \"{{report_year}}\",\n    \"month\": \"{{report_month}}\",\n    \"company_id\": \"{{company_id}}\"\n  }\n}"
+                }
+            }
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "https://3.110.101.31"
+        },
+        {
+            "key": "auth_token",
+            "value": ""
+        },
+        {
+            "key": "company_id",
+            "value": "4"
+        },
+        {
+            "key": "employee_id",
+            "value": "1"
+        },
+        {
+            "key": "report_year",
+            "value": "2025"
+        },
+        {
+            "key": "report_month",
+            "value": "11"
+        }
+    ]
+}

@@ -1,0 +1,75 @@
+2. What’s still missing vs full HRMS blueprint
+
+Comparing to the original big plan:
+
+Reporting / RGS module
+
+No dedicated rgs_* models or blueprints for:
+
+Saved report templates
+
+Scheduled runs
+
+Downloadable outputs (beyond the Excel exported from pay_compliance).
+
+Today: you can export some payroll/compliance; but a general “Reporting Studio” is missing.
+
+Accounts / Expenses & Loans
+
+No models or APIs for:
+
+Expense claims & multi-level approvals.
+
+Loans/advances and EMI recovery through payroll.
+
+These were part of the later “Accounts Integration / Reimbursement” scope.
+
+Assets
+
+No Asset / AssetAssignment models or blueprints.
+
+Asset management module (IT/plant assets mapped to employees) is not present.
+
+Support / Ticketing
+
+No Ticket, TicketComment, TicketAttachment models.
+
+No support/ticket APIs for HR queries, IT issues, etc.
+
+Requisition Module
+
+No models/APIs for manpower or position requisitions and their approval flow.
+
+Notifications
+
+No generic Notification table or service:
+
+Leave approval/rejection notifications.
+
+Payroll finalization alerts.
+
+Missed punch decisions.
+
+Today, everything is synchronous API only – no “inbox” or email/SMS layer.
+
+Audit log (full)
+
+You have good logging for face attendance (FaceAttendanceLog) and some snapshots in payroll.
+
+But there’s no global AuditLog model hooking into:
+
+Employee create/update.
+
+Role/permission changes.
+
+Pay profile changes.
+
+Pay run finalization, etc.
+
+Automated tests and CI
+
+No tests/ folder or test_*.py files.
+
+No CI pipeline defined (GitHub Actions / similar) to run unit tests on push.
+
+So: backend is feature-complete for core HR + time + payroll + face attendance, but not fully complete for the entire long-term HRMS suite.

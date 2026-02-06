@@ -1,0 +1,1957 @@
+{
+  "info": {
+    "name": "HRMS API — Sept17 (from code)",
+    "_postman_id": "02f05e2f-afcb-489d-9626-1ec53f7ac899",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection generated from analyzed zip (hrms_api_sept-17). Includes Auth, Security, Masters, Employees (+addresses/banks), Attendance (holidays, weekly-offs, shifts, shift-assignments, punches, daily, calendar, monthly), Leave (types, balances, requests), Health, Users."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "email",
+      "value": "admin@demo.local"
+    },
+    {
+      "key": "password",
+      "value": "4445"
+    },
+    {
+      "key": "access",
+      "value": ""
+    },
+    {
+      "key": "refresh",
+      "value": ""
+    },
+    {
+      "key": "company_id",
+      "value": ""
+    },
+    {
+      "key": "location_id",
+      "value": ""
+    },
+    {
+      "key": "department_id",
+      "value": ""
+    },
+    {
+      "key": "designation_id",
+      "value": ""
+    },
+    {
+      "key": "grade_id",
+      "value": ""
+    },
+    {
+      "key": "cost_center_id",
+      "value": ""
+    },
+    {
+      "key": "employee_id",
+      "value": ""
+    },
+    {
+      "key": "address_id",
+      "value": ""
+    },
+    {
+      "key": "bank_id",
+      "value": ""
+    },
+    {
+      "key": "shift_id",
+      "value": ""
+    },
+    {
+      "key": "shift_assignment_id",
+      "value": ""
+    },
+    {
+      "key": "holiday_id",
+      "value": ""
+    },
+    {
+      "key": "weekly_off_id",
+      "value": ""
+    },
+    {
+      "key": "punch_id",
+      "value": ""
+    },
+    {
+      "key": "leave_type_id",
+      "value": ""
+    },
+    {
+      "key": "leave_request_id",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{access}}"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /api/healthz",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/healthz"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users (dev-helper)",
+      "item": [
+        {
+          "name": "GET /api/users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/users"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('200 OK', ()=> pm.response.code===200);",
+                  "let j={}; try{j=pm.response.json()}catch(e){}",
+                  "pm.collectionVariables.set('access', j.access || (j.data && j.data.access));",
+                  "pm.collectionVariables.set('refresh', j.refresh || (j.data && j.data.refresh));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/v1/auth/refresh (Bearer refresh)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{refresh}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('200 OK', ()=> pm.response.code===200);",
+                  "let j={}; try{j=pm.response.json()}catch(e){}",
+                  "pm.collectionVariables.set('access', j.access || (j.data && j.data.access));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/auth/me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/auth/simple-login (dev)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/simple-login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('200 OK', ()=> pm.response.code===200);",
+                  "let j={}; try{j=pm.response.json()}catch(e){}",
+                  "pm.collectionVariables.set('access', j.access || (j.data && j.data.access));",
+                  "pm.collectionVariables.set('refresh', j.refresh || (j.data && j.data.refresh));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Security",
+      "item": [
+        {
+          "name": "GET /api/v1/security/me-permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/security/me-permissions"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master ▸ Companies",
+      "item": [
+        {
+          "name": "GET /api/v1/master/companies",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/companies?page=1&limit=20&q="
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/master/companies",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/companies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ACME\",\n  \"name\": \"ACME Corp\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "let j={}; try{j=pm.response.json()}catch(e){}",
+                  "pm.collectionVariables.set('company_id', (j.data && (j.data.id || (j.data[0] && j.data[0].id))) || j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/master/companies/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/companies/{{company_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/master/companies/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/companies/{{company_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ACME Corp\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/master/companies/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/companies/{{company_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master ▸ Locations",
+      "item": [
+        {
+          "name": "GET /api/v1/master/locations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/locations?page=1&limit=20&q="
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/master/locations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/locations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{company_id}}\",\n  \"name\": \"Pune\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "let j={}; try{j=pm.response.json()}catch(e){}",
+                  "pm.collectionVariables.set('location_id', (j.data && (j.data.id || (j.data[0] && j.data[0].id))) || j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/master/locations/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/locations/{{location_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/master/locations/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/locations/{{location_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{company_id}}\",\n  \"name\": \"Pune\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/master/locations/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/locations/{{location_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master ▸ Departments",
+      "item": [
+        {
+          "name": "GET /api/v1/master/departments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/departments?page=1&limit=20&q="
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/master/departments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{company_id}}\",\n  \"name\": \"Quality\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "let j={}; try{j=pm.response.json()}catch(e){}",
+                  "pm.collectionVariables.set('department_id', (j.data && (j.data.id || (j.data[0] && j.data[0].id))) || j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/master/departments/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/departments/{{department_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/master/departments/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/departments/{{department_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{company_id}}\",\n  \"name\": \"Quality\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/master/departments/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/departments/{{department_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master ▸ Designations",
+      "item": [
+        {
+          "name": "GET /api/v1/master/designations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/designations?page=1&limit=20&q="
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/master/designations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/designations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department_id\": \"{{department_id}}\",\n  \"name\": \"Engineer\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "let j={}; try{j=pm.response.json()}catch(e){}",
+                  "pm.collectionVariables.set('designation_id', (j.data && (j.data.id || (j.data[0] && j.data[0].id))) || j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/master/designations/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/designations/{{designation_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/master/designations/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/designations/{{designation_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department_id\": \"{{department_id}}\",\n  \"name\": \"Engineer\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/master/designations/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/designations/{{designation_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master ▸ Grades",
+      "item": [
+        {
+          "name": "GET /api/v1/master/grades",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/grades?page=1&limit=20&q="
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/master/grades",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/grades",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"G5\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "let j={}; try{j=pm.response.json()}catch(e){}",
+                  "pm.collectionVariables.set('grade_id', (j.data && (j.data.id || (j.data[0] && j.data[0].id))) || j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/master/grades/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/grades/{{grade_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/master/grades/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/grades/{{grade_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"G5\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/master/grades/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/grades/{{grade_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master ▸ Cost Centers",
+      "item": [
+        {
+          "name": "GET /api/v1/master/cost-centers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/cost-centers?page=1&limit=20&q="
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/master/cost-centers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/cost-centers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CC-101\",\n  \"name\": \"Operations\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "let j={}; try{j=pm.response.json()}catch(e){}",
+                  "pm.collectionVariables.set('cost_center_id', (j.data && (j.data.id || (j.data[0] && j.data[0].id))) || j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/master/cost-centers/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/cost-centers/{{cost_center_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/master/cost-centers/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/cost-centers/{{cost_center_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Operations\",\n  \"is_active\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/master/cost-centers/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/master/cost-centers/{{cost_center_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "GET /api/v1/employees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees?page=1&limit=20&q=&companyId={{company_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/employees",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{company_id}}\",\n  \"location_id\": \"{{location_id}}\",\n  \"department_id\": \"{{department_id}}\",\n  \"designation_id\": \"{{designation_id}}\",\n  \"grade_id\": \"{{grade_id}}\",\n  \"cost_center_id\": \"{{cost_center_id}}\",\n  \"code\": \"E-1001\",\n  \"email\": \"e1001@demo.local\",\n  \"first_name\": \"Aarav\",\n  \"last_name\": \"Patil\",\n  \"phone\": \"9999911111\",\n  \"employment_type\": \"fulltime\",\n  \"status\": \"active\",\n  \"doj\": \"2025-09-01\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('employee_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/employees/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/employees/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"8888800000\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/employees/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Employees ▸ Addresses",
+      "item": [
+        {
+          "name": "GET /api/v1/employees/:id/addresses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/addresses"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/employees/:id/addresses",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/addresses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"current\",\n  \"line1\": \"Plot 1\",\n  \"city\": \"Pune\",\n  \"state\": \"MH\",\n  \"pincode\": \"411001\",\n  \"country\": \"India\",\n  \"is_primary\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('address_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /api/v1/employees/:id/addresses/:aid",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/addresses/{{address_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Mumbai\",\n  \"is_primary\": false\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/employees/:id/addresses/:aid",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/addresses/{{address_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Employees ▸ Banks",
+      "item": [
+        {
+          "name": "GET /api/v1/employees/:id/banks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/banks"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/employees/:id/banks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/banks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bank_name\": \"HDFC\",\n  \"ifsc\": \"HDFC0000001\",\n  \"account_number\": \"1234567890\",\n  \"is_primary\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('bank_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /api/v1/employees/:id/banks/:bid",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/banks/{{bank_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_primary\": false\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/employees/:id/banks/:bid",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/employees/{{employee_id}}/banks/{{bank_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Attendance ▸ Masters",
+      "item": [
+        {
+          "name": "GET /api/v1/attendance/weekly-offs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/weekly-offs?companyId={{company_id}}&page=1&limit=50"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/attendance/weekly-offs",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/weekly-offs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{company_id}}\",\n  \"weekday\": \"SUNDAY\",\n  \"pattern\": \"ALL\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('weekly_off_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/attendance/shifts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/shifts?companyId={{company_id}}&page=1&limit=50"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/attendance/shifts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/shifts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{company_id}}\",\n  \"code\": \"GEN\",\n  \"name\": \"General\",\n  \"in_time\": \"09:30\",\n  \"out_time\": \"18:30\",\n  \"break_minutes\": 60,\n  \"grace_in_minutes\": 10,\n  \"night\": false\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('shift_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/attendance/shifts/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/shifts/{{shift_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/attendance/shifts/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/shifts/{{shift_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grace_in_minutes\": 15\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/attendance/shifts/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/shifts/{{shift_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/attendance/holidays",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/holidays?companyId={{company_id}}&locationId={{location_id}}&year=2025&month=10&page=1&limit=100"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/attendance/holidays",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/holidays",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{company_id}}\",\n  \"location_id\": \"{{location_id}}\",\n  \"date\": \"2025-10-02\",\n  \"name\": \"Gandhi Jayanti\",\n  \"is_optional\": false\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('holiday_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /api/v1/attendance/holidays/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/holidays/{{holiday_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Attendance ▸ Shift Assignments",
+      "item": [
+        {
+          "name": "GET /api/v1/attendance/shift-assignments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/shift-assignments?employeeId={{employee_id}}&from=2025-09-01&to=2025-09-30&page=1&limit=50"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/attendance/shift-assignments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/shift-assignments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"shift_id\": \"{{shift_id}}\",\n  \"start_date\": \"2025-09-01\",\n  \"auto_close\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('shift_assignment_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /api/v1/attendance/shift-assignments/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/shift-assignments/{{shift_assignment_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"end_date\": \"2025-09-30\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/attendance/shift-assignments/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/shift-assignments/{{shift_assignment_id}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Attendance ▸ Punches & Status",
+      "item": [
+        {
+          "name": "GET /api/v1/attendance/punches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/punches?employeeId={{employee_id}}&from=2025-09-16&to=2025-09-16&page=1&limit=100"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/attendance/punches",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/punches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"kind\": \"in\",\n  \"ts\": \"2025-09-16 09:35:00\",\n  \"source\": \"api\",\n  \"note\": \"test in\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('punch_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /api/v1/attendance/punches/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/punches/{{punch_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/attendance/punches/import",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/punches/import",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rows\": [\n    {\n      \"employee_code\": \"E-1001\",\n      \"ts\": \"2025-09-16 09:30:00\",\n      \"kind\": \"in\",\n      \"source\": \"import\"\n    }\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/attendance/punches/self",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/punches/self",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/attendance/daily-status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/daily-status?employeeId={{employee_id}}&date=2025-09-16"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/attendance/calendar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/calendar?employeeId={{employee_id}}&year=2025&month=9"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/attendance/monthly-status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/monthly-status?employeeId={{employee_id}}&year=2025&month=9"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Attendance ▸ Missed Punch (Mgmt)",
+      "item": [
+        {
+          "name": "PUT /api/v1/attendance/missed-punch/:rid/approve",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/missed-punch/1/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"ok\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/attendance/missed-punch/:rid/reject",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/attendance/missed-punch/1/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"no\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Leave",
+      "item": [
+        {
+          "name": "GET /api/v1/leave/types",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/types"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/leave/types",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/types",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": \"{{company_id}}\",\n  \"code\": \"CL\",\n  \"name\": \"Casual Leave\",\n  \"unit\": \"day\",\n  \"paid\": true,\n  \"accrual_per_month\": 1,\n  \"carry_forward_limit\": 0,\n  \"negative_balance_allowed\": false,\n  \"requires_approval\": true,\n  \"active\": true\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('leave_type_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /api/v1/leave/types/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/types/{{leave_type_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Casual Leave (Updated)\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/leave/types/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/types/{{leave_type_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/leave/balances",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/balances?employeeId={{employee_id}}&year=2025"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/leave/balances/adjust",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/balances/adjust",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"leave_type_id\": \"{{leave_type_id}}\",\n  \"delta\": 1,\n  \"note\": \"grant\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/leave/requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/requests?employeeId={{employee_id}}&from=2025-09-01&to=2025-09-30"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/leave/requests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"leave_type_id\": \"{{leave_type_id}}\",\n  \"from_date\": \"2025-09-20\",\n  \"to_date\": \"2025-09-20\",\n  \"unit\": \"full\",\n  \"reason\": \"personal\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let j={};try{j=pm.response.json()}catch(e){};pm.collectionVariables.set('leave_request_id', j.data && j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/v1/leave/requests/:id/submit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/requests/{{leave_request_id}}/submit",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/leave/requests/:id/approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/requests/{{leave_request_id}}/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/leave/requests/:id/reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/requests/{{leave_request_id}}/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"insufficient balance\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/leave/requests/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/leave/requests/{{leave_request_id}}"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+    "info": {
+        "_postman_id": "dashboard-api-collection",
+        "name": "HRMS Dashboards",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Employee Dashboard (ESS)",
+            "request": {
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://localhost:5000/api/v1/self/dashboard",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "v1",
+                        "self",
+                        "dashboard"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "HR Dashboard",
+            "request": {
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://localhost:5000/api/v1/hr/dashboard?company_id=1",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "v1",
+                        "hr",
+                        "dashboard"
+                    ],
+                    "query": [
+                        {
+                            "key": "company_id",
+                            "value": "1"
+                        },
+                        {
+                            "key": "location_id",
+                            "value": "1",
+                            "disabled": true
+                        },
+                        {
+                            "key": "date",
+                            "value": "2025-11-29",
+                            "disabled": true
+                        }
+                    ]
+                }
+            },
+            "response": []
+        }
+    ]
+}

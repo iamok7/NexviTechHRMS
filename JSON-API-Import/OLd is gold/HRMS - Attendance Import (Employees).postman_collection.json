@@ -1,0 +1,120 @@
+{
+	"info": {
+		"_postman_id": "8620b672-8942-4209-93ba-4e49bfbce4d2",
+		"name": "HRMS - Attendance Import (Employees)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "40141242",
+		"_collection_link": "https://dwpm-workspace.postman.co/workspace/Personal-Workspace~14e4aa45-0a21-4318-8f39-1cc562649236/collection/40141242-8620b672-8942-4209-93ba-4e49bfbce4d2?action=share&source=collection_link&creator=40141242"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "POST http://127.0.0.1:5000/api/v1/auth/login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+									"const json = pm.response.json();",
+									"const token = json && (json.access || json.access_token || (json.data && json.data.access));",
+									"pm.environment.set('hrms_token', token || '');",
+									"pm.test('Access token saved', function () { pm.expect(pm.environment.get('hrms_token')).to.have.length.greaterThan(10); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"4445\"\n}"
+						},
+						"url": {
+							"raw": "http://127.0.0.1:5000/api/v1/auth/login",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Attendance Import",
+			"item": [
+				{
+					"name": "POST http://127.0.0.1:5000/api/v1/employees/attendance/import",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{hrms_token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "http://127.0.0.1:5000/api/v1/employees/attendance/import",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"v1",
+								"employees",
+								"attendance",
+								"import"
+							]
+						},
+						"description": "Upload CSV/XLSX with columns: employee_code | email | employee_id, date, in_time, out_time."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "New Request",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		}
+	]
+}

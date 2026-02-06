@@ -1,0 +1,797 @@
+{
+	"info": {
+		"_postman_id": "c6fbfb2a-cebe-4ef5-a8dd-66f7a2824543",
+		"name": "V6_payroll_compliences_paycycles",
+		"description": "Unified compliance V2 flow: login → pay-cycle → pay-run → stat-configs (PF/ESI/PT V2) → preview → apply → introspect.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "40141242",
+		"_collection_link": "https://dwpm-workspace.postman.co/workspace/Personal-Workspace~14e4aa45-0a21-4318-8f39-1cc562649236/collection/40141242-c6fbfb2a-cebe-4ef5-a8dd-66f7a2824543?action=share&source=collection_link&creator=40141242"
+	},
+	"item": [
+		{
+			"name": "Auth / Login (sets {{accessToken}})",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let json={};",
+							"try{json=pm.response.json()}catch(e){}",
+							"const tok=json.access||json.data?.access;",
+							"if(tok){ pm.environment.set('accessToken', tok); pm.collectionVariables.set('accessToken', tok); }",
+							"pm.test('Got access token',()=>pm.expect(!!tok).to.be.true);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"username\":\"{{username}}\",\"password\":\"{{password}}\"}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/auth/login",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Login Copy",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"const data = pm.response.json();",
+							"pm.environment.set('accessToken', data.access);",
+							"pm.test('login ok', () => pm.response.code === 200);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/auth/login",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Login (quick)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"username\":\"{{username}}\",\"password\":\"{{password}}\"}"
+				},
+				"url": {
+					"raw": "http://13.235.78.39/api/v1/auth/login",
+					"protocol": "http",
+					"host": [
+						"13",
+						"235",
+						"78",
+						"39"
+					],
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Cycles / Create",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"let id=pm.response.json()?.data?.id;",
+							"if(id){ pm.environment.set('payCycleId', id); pm.collectionVariables.set('payCycleId', id); }",
+							"pm.test('Pay cycle created',()=>pm.expect(!!id).to.be.true);"
+						]
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"company_id\": {{companyId}},\n  \"name\": \"Monthly Default\",\n  \"frequency\": \"monthly\",\n  \"period_anchor_day\": 1,\n  \"active\": true,\n  \"priority\": 100,\n  \"effective_from\": \"2025-04-01\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-cycles",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-cycles"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Cycles / List (by company)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-cycles?company_id={{companyId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-cycles"
+					],
+					"query": [
+						{
+							"key": "company_id",
+							"value": "{{companyId}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Cycles / Get by ID",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-cycles/{{payCycleId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-cycles",
+						"{{payCycleId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Stat Config / Create PF (company V2)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n\"type\": \"PF\",\n\"company_id\": {{company_id}},\n\"state\": \"MH\",\n\"effective_from\": \"2025-04-01\",\n\"priority\": 100,\n\"value\": {\n\"base_tag\": \"BASIC_DA\",\n\"emp_rate\": 0.12,\n\"er_epf_rate\": 0.0367,\n\"er_eps_rate\": 0.0833,\n\"wage_cap\": 15000\n}\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/compliance/stat-config",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"compliance",
+						"stat-config"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Stat Config / Create ESI (company V2)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n\"type\": \"ESI\",\n\"company_id\": {{company_id}},\n\"state\": \"MH\",\n\"effective_from\": \"2025-04-01\",\n\"priority\": 100,\n\"value\": {\n\"emp_rate\": 0.0075,\n\"er_rate\": 0.0325,\n\"threshold\": 21000,\n\"entry_rule\": \"period_locking\"\n}\n}\n"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/compliance/stat-config",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"compliance",
+						"stat-config"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Stat Config / Create PT (company V2 – {{state}})",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n\"type\": \"PT\",\n\"company_id\": {{company_id}},\n\"state\": \"MH\",\n\"effective_from\": \"2025-04-01\",\n\"priority\": 100,\n\"value\": {\n\"state\": \"MH\",\n\"slabs\": [\n{\"min\": 0, \"max\": 7500, \"amount\": 0},\n{\"min\": 7501, \"max\": 10000, \"amount\": 175},\n{\"min\": 10001, \"max\": 9999999, \"amount\": 200}\n],\n\"double_month\": null\n}\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/compliance/stat-config",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"compliance",
+						"stat-config"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Stat Config / List",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/compliance/stat-config",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"compliance",
+						"stat-config"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Runs / Create (auto-resolve cycle)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const rid=pm.response.json()?.data?.id;",
+							"if(rid){ pm.environment.set('runId', rid); pm.collectionVariables.set('runId', rid); }",
+							"pm.test('Run created',()=>pm.expect(!!rid).to.be.true);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"company_id\": {{companyId}},\r\n  \"name\": \"Aug 2025\",\r\n  \"period_start\": \"2025-08-01\",\r\n  \"period_end\": \"2025-08-31\"\r\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-runs",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-runs"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Runs / Get",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-runs",
+						"{{runId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Runs / Calculate (populate items)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/calculate",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-runs",
+						"{{runId}}",
+						"calculate"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Runs / List Run Items",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/items",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-runs",
+						"{{runId}}",
+						"items"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Runs / Approve (optional)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/approve",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-runs",
+						"{{runId}}",
+						"approve"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Runs / Lock (optional)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/lock",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-runs",
+						"{{runId}}",
+						"lock"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pay Runs / Unlock (if needed)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/pay-runs/{{runId}}/unlock",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"pay-runs",
+						"{{runId}}",
+						"unlock"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Compliance — Preview for Run",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/compliance/preview?company_id={{companyId}}&state={{state}}&run_id={{runId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"compliance",
+						"preview"
+					],
+					"query": [
+						{
+							"key": "company_id",
+							"value": "{{companyId}}"
+						},
+						{
+							"key": "state",
+							"value": "{{state}}"
+						},
+						{
+							"key": "run_id",
+							"value": "{{runId}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Compliance — Apply to Run",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"company_id\": {{companyId}},\n  \"state\": \"{{state}}\",\n  \"run_id\": {{runId}},\n  \"types\": [\"PF\",\"ESI\",\"PT\"]\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/compliance/apply",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"compliance",
+						"apply"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Compliance — _introspect (debug)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{accessToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/compliance/_introspect?company_id={{companyId}}&state={{state}}&as_of={{asOf}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"compliance",
+						"_introspect"
+					],
+					"query": [
+						{
+							"key": "company_id",
+							"value": "{{companyId}}"
+						},
+						{
+							"key": "state",
+							"value": "{{state}}"
+						},
+						{
+							"key": "as_of",
+							"value": "{{asOf}}"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://127.0.0.1:5000"
+		},
+		{
+			"key": "username",
+			"value": "ok"
+		},
+		{
+			"key": "password",
+			"value": "4445"
+		},
+		{
+			"key": "companyId",
+			"value": "12"
+		},
+		{
+			"key": "state",
+			"value": "MH"
+		},
+		{
+			"key": "asOf",
+			"value": "2025-08-31"
+		},
+		{
+			"key": "accessToken",
+			"value": ""
+		},
+		{
+			"key": "payCycleId",
+			"value": ""
+		},
+		{
+			"key": "runId",
+			"value": ""
+		}
+	]
+}

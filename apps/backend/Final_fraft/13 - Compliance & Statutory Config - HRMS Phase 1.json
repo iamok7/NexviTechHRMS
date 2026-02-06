@@ -1,0 +1,931 @@
+{
+    "info": {
+        "_postman_id": "00000000-0000-0000-0000-000000000213",
+        "name": "13 - Compliance & Statutory Config - HRMS Phase 1",
+        "description": "PF/ESI/PT/LWF config, preview/apply to pay runs, and per-pay-run contribution records. Uses admin_access_token and emp_access_token (do not rename).",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "00 - Auth (Admin + Employee)",
+            "item": [
+                {
+                    "name": "01 - Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/healthz",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "healthz"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Admin Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "// Top-level tokens: access, refresh",
+                                    "if (json.access) {",
+                                    "  pm.collectionVariables.set('admin_access_token', json.access);",
+                                    "}",
+                                    "if (json.refresh) {",
+                                    "  pm.collectionVariables.set('admin_refresh_token', json.refresh);",
+                                    "}",
+                                    "",
+                                    "// User + company",
+                                    "if (json.user) {",
+                                    "  if (json.user.id) {",
+                                    "    pm.collectionVariables.set('admin_user_id', json.user.id.toString());",
+                                    "  }",
+                                    "  if (json.user.company_id) {",
+                                    "    pm.collectionVariables.set('company_id', json.user.company_id.toString());",
+                                    "  }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "03 - Admin Refresh",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_refresh_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "if (json.access) {",
+                                    "  pm.collectionVariables.set('admin_access_token', json.access);",
+                                    "}",
+                                    "if (json.refresh) {",
+                                    "  pm.collectionVariables.set('admin_refresh_token', json.refresh);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - Employee Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{emp_email}}\",\n  \"password\": \"{{emp_password}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "if (json.access) {",
+                                    "  pm.collectionVariables.set('emp_access_token', json.access);",
+                                    "}",
+                                    "if (json.refresh) {",
+                                    "  pm.collectionVariables.set('emp_refresh_token', json.refresh);",
+                                    "}",
+                                    "",
+                                    "if (json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set('emp_user_id', json.user.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "05 - Employee Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "let empId = null;",
+                                    "if (json && json.data) {",
+                                    "  if (json.data.employee_id) {",
+                                    "    empId = json.data.employee_id;",
+                                    "  } else if (json.data.employee && json.data.employee.id) {",
+                                    "    empId = json.data.employee.id;",
+                                    "  }",
+                                    "}",
+                                    "if (empId) {",
+                                    "  pm.collectionVariables.set('emp_employee_id', empId.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "01 - Statutory Config (PF / ESI / PT / LWF)",
+            "item": [
+                {
+                    "name": "01 - Introspect Statutory Config (Company + State)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/_introspect?company_id={{company_id}}&state=MH&on={{stat_active_on}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "_introspect"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "state",
+                                    "value": "MH"
+                                },
+                                {
+                                    "key": "on",
+                                    "value": "{{stat_active_on}}"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - List Active PF Configs (MH)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/configs?type=PF&state=MH",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "configs"
+                            ],
+                            "query": [
+                                {
+                                    "key": "type",
+                                    "value": "PF"
+                                },
+                                {
+                                    "key": "state",
+                                    "value": "MH"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Create PF Config (Company + IN)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"type\": \"PF\",\n  \"company_id\": \"{{company_id}}\",\n  \"state\": \"IN\",\n  \"effective_from\": \"2025-01-01\",\n  \"effective_to\": null,\n  \"priority\": 100,\n  \"value\": {\n    \"base_tag\": \"BASIC_DA\",\n    \"emp_rate\": 0.12,\n    \"er_rate\": 0.13,\n    \"threshold\": 15000,\n    \"entry_rule\": \"period_locking\"\n  },\n  \"code\": \"PF_DEFAULT\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/stat-config",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "stat-config"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "if (json && json.data && json.data.id) {",
+                                    "  pm.collectionVariables.set('pf_config_id', json.data.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - Create ESI Config (State MH)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"type\": \"ESI\",\n  \"company_id\": \"{{company_id}}\",\n  \"state\": \"MH\",\n  \"effective_from\": \"2025-01-01\",\n  \"effective_to\": null,\n  \"priority\": 100,\n  \"value\": {\n    \"base_tag\": \"GROSS\",\n    \"emp_rate\": 0.0075,\n    \"er_rate\": 0.0325,\n    \"threshold\": 21000,\n    \"entry_rule\": \"period_locking\"\n  },\n  \"code\": \"ESI_MH_DEFAULT\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/stat-config",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "stat-config"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "if (json && json.data && json.data.id) {",
+                                    "  pm.collectionVariables.set('esi_config_id', json.data.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "05 - Create PT Config (State MH)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"type\": \"PT\",\n  \"company_id\": \"{{company_id}}\",\n  \"state\": \"MH\",\n  \"effective_from\": \"2025-01-01\",\n  \"effective_to\": null,\n  \"priority\": 100,\n  \"value\": {\n    \"slabs\": [\n      {\"min\": 0, \"max\": 7500, \"amount\": 0},\n      {\"min\": 7501, \"max\": 10000, \"amount\": 175},\n      {\"min\": 10001, \"max\": 9999999, \"amount\": 200}\n    ]\n  },\n  \"code\": \"PT_MH_DEFAULT\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/stat-config",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "stat-config"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "if (json && json.data && json.data.id) {",
+                                    "  pm.collectionVariables.set('pt_config_id', json.data.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "06 - List Stat Config Records (Raw)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/stat-config?code=PF_DEFAULT",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "stat-config"
+                            ],
+                            "query": [
+                                {
+                                    "key": "code",
+                                    "value": "PF_DEFAULT"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "07 - Close Stat Config (PF_DEFAULT)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"new_from\": \"2025-04-01\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/stat-config/{{pf_config_id}}/close",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "stat-config",
+                                "{{pf_config_id}}",
+                                "close"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "02 - Compliance Preview & Apply",
+            "item": [
+                {
+                    "name": "01 - Preview Compliance for Pay Run",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/preview?run_id={{pay_run_id}}&company_id={{company_id}}&state=MH",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "preview"
+                            ],
+                            "query": [
+                                {
+                                    "key": "run_id",
+                                    "value": "{{pay_run_id}}"
+                                },
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "state",
+                                    "value": "MH"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Apply Compliance to Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"run_id\": \"{{pay_run_id}}\",\n  \"state\": \"MH\",\n  \"types\": [\"PF\", \"ESI\", \"PT\"]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/apply",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "apply"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Export Compliance (PF/ESI/PT) Excel for Pay Run",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliance/export?run_id={{pay_run_id}}&state=MH&format=xlsx&include=pf,esi,pt",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliance",
+                                "export"
+                            ],
+                            "query": [
+                                {
+                                    "key": "run_id",
+                                    "value": "{{pay_run_id}}"
+                                },
+                                {
+                                    "key": "state",
+                                    "value": "MH"
+                                },
+                                {
+                                    "key": "format",
+                                    "value": "xlsx"
+                                },
+                                {
+                                    "key": "include",
+                                    "value": "pf,esi,pt"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "03 - Compliance Records (PF / ESIC / PT)",
+            "item": [
+                {
+                    "name": "01 - Generate Compliance Records for Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"force\": false\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/generate",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliances",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "generate"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Lock Compliance for Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/lock",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliances",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "lock"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - List PF Contributions (Pay Run)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/pf",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliances",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "pf"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "04 - List ESIC Contributions (Pay Run)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/esic",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliances",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "esic"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - List PT Contributions (Pay Run)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/compliances/pay-runs/{{pay_run_id}}/pt",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "compliances",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "pt"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:5000"
+        },
+        {
+            "key": "admin_email",
+            "value": "admin@demo.local"
+        },
+        {
+            "key": "admin_password",
+            "value": "4445"
+        },
+        {
+            "key": "emp_email",
+            "value": "omkarl@swstk.in"
+        },
+        {
+            "key": "emp_password",
+            "value": "Welcome123"
+        },
+        {
+            "key": "admin_access_token",
+            "value": ""
+        },
+        {
+            "key": "admin_refresh_token",
+            "value": ""
+        },
+        {
+            "key": "admin_user_id",
+            "value": ""
+        },
+        {
+            "key": "emp_access_token",
+            "value": ""
+        },
+        {
+            "key": "emp_refresh_token",
+            "value": ""
+        },
+        {
+            "key": "emp_user_id",
+            "value": ""
+        },
+        {
+            "key": "emp_employee_id",
+            "value": ""
+        },
+        {
+            "key": "company_id",
+            "value": ""
+        },
+        {
+            "key": "stat_active_on",
+            "value": "2025-01-01"
+        },
+        {
+            "key": "pay_run_id",
+            "value": ""
+        },
+        {
+            "key": "pf_config_id",
+            "value": ""
+        },
+        {
+            "key": "esi_config_id",
+            "value": ""
+        },
+        {
+            "key": "pt_config_id",
+            "value": ""
+        }
+    ]
+}

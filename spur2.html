@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexviTech - CRM Proposal (Quotation + Timeline)</title>
+
+    <!-- Fonts / Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --blue: #0085CA;
+            --blue2: #005f9e;
+            --orange: #FD8112;
+
+            --ink: #0f172a;
+            --muted: #64748b;
+            --muted2: #94a3b8;
+
+            --bg: #f1f5f9;
+            --card: #ffffff;
+
+            --border: #e5e7eb;
+            --border2: #eef2f7;
+
+            --shadow: 0 20px 30px rgba(2, 8, 23, 0.08);
+            --shadow2: 0 10px 18px rgba(2, 8, 23, 0.06);
+
+            --r: 18px;
+            --r2: 14px;
+
+            --grad: linear-gradient(135deg, var(--blue) 0%, var(--orange) 100%);
+            --gradBlue: linear-gradient(135deg, var(--blue) 0%, var(--blue2) 100%);
+            --gradOrange: linear-gradient(135deg, var(--orange) 0%, #ff9a3c 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.55;
+            padding: 34px 16px;
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .doc {
+            background: var(--card);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .doc::before {
+            content: "";
+            position: absolute;
+            inset: -240px -260px auto auto;
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle at 30% 30%, rgba(0, 133, 202, 0.20), rgba(0, 133, 202, 0) 60%);
+            transform: rotate(10deg);
+            pointer-events: none;
+        }
+
+        .doc::after {
+            content: "";
+            position: absolute;
+            inset: auto auto -260px -280px;
+            width: 560px;
+            height: 560px;
+            background: radial-gradient(circle at 35% 35%, rgba(253, 129, 18, 0.18), rgba(253, 129, 18, 0) 60%);
+            pointer-events: none;
+        }
+
+        /* Header */
+        .header {
+            position: relative;
+            z-index: 2;
+            padding: 44px 52px 18px;
+            border-bottom: 1px solid var(--border2);
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .brand {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .logoMark {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            background: var(--gradBlue);
+            box-shadow: 0 18px 30px rgba(0, 133, 202, 0.20);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 900;
+            letter-spacing: -0.8px;
+            user-select: none;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand .sub {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+        }
+
+        .meta {
+            text-align: right;
+        }
+
+        .meta .title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: -0.2px;
+        }
+
+        .meta .desc {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .meta .line {
+            margin: 10px 0 0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 999px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 800;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .chip i {
+            color: var(--blue);
+        }
+
+        /* Summary band */
+        .summary {
+            position: relative;
+            z-index: 2;
+            padding: 22px 52px 34px;
+            display: grid;
+            grid-template-columns: 1fr;
+            /* made wide */
+            gap: 14px;
+            align-items: start;
+        }
+
+        .hero {
+            border: 1px solid var(--border2);
+            border-radius: 18px;
+            background:
+                linear-gradient(0deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)),
+                radial-gradient(circle at 20% 20%, rgba(0, 133, 202, 0.18), rgba(0, 133, 202, 0) 60%),
+                radial-gradient(circle at 80% 80%, rgba(253, 129, 18, 0.15), rgba(253, 129, 18, 0) 55%);
+            padding: 18px 18px 16px;
+            box-shadow: var(--shadow2);
+        }
+
+        .hero .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #0b1220;
+            margin-bottom: 10px;
+        }
+
+        .hero .kicker .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 99px;
+            background: var(--grad);
+            box-shadow: 0 10px 18px rgba(253, 129, 18, 0.18);
+        }
+
+        .hero h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -0.4px;
+        }
+
+        .hero p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 13.5px;
+            max-width: 920px;
+        }
+
+        /* Go-live row (side-by-side) */
+        .goLiveRow {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .goCard {
+            border: 1px solid var(--border2);
+            border-radius: 18px;
+            background: #fff;
+            padding: 14px 16px;
+            box-shadow: var(--shadow2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .goCard::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 999px;
+            background: rgba(0, 133, 202, 0.10);
+            inset: auto -90px -110px auto;
+        }
+
+        .goCard.orange::after {
+            background: rgba(253, 129, 18, 0.12);
+        }
+
+        .goLeft {
+            position: relative;
+            z-index: 1;
+        }
+
+        .goLabel {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .goValue {
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: -0.2px;
+        }
+
+        .goSub {
+            margin-top: 3px;
+            font-size: 12.5px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .goIcon {
+            position: relative;
+            z-index: 1;
+            width: 42px;
+            height: 42px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: var(--gradBlue);
+            color: #fff;
+            box-shadow: 0 16px 26px rgba(0, 133, 202, 0.18);
+            flex: 0 0 auto;
+        }
+
+        .goCard.orange .goIcon {
+            background: var(--gradOrange);
+            box-shadow: 0 16px 26px rgba(253, 129, 18, 0.16);
+        }
+
+        /* Sections */
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 0 52px 46px;
+        }
+
+        .section {
+            margin-top: 26px;
+        }
+
+        .secHead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .secTitle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .secIcon {
+            width: 42px;
+            height: 42px;
+            border-radius: 16px;
+            background: var(--gradBlue);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 16px 26px rgba(0, 133, 202, 0.18);
+            flex: 0 0 auto;
+        }
+
+        .secTitle h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: -0.2px;
+        }
+
+        .secTitle p {
+            margin: 2px 0 0;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .rightNote {
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 12.5px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .phase {
+            border: 1px solid var(--border2);
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: var(--shadow2);
+            overflow: hidden;
+        }
+
+        .phaseTop {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border2);
+            background:
+                linear-gradient(0deg, rgba(248, 250, 252, 0.94), rgba(248, 250, 252, 0.94)),
+                radial-gradient(circle at 20% 20%, rgba(0, 133, 202, 0.18), rgba(0, 133, 202, 0) 60%);
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .phaseTop h4 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: -0.2px;
+        }
+
+        .phaseTop .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .phaseBody {
+            padding: 14px 16px 16px;
+        }
+
+        .phaseBody ul {
+            margin: 0;
+            padding-left: 18px;
+            color: #334155;
+        }
+
+        .phaseBody li {
+            margin: 7px 0;
+            color: var(--muted);
+            font-weight: 650;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid var(--border2);
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: var(--shadow2);
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--muted);
+            font-weight: 900;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border2);
+            text-align: left;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border2);
+            vertical-align: top;
+            font-size: 13.5px;
+            font-weight: 650;
+            color: #1f2937;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .money {
+            text-align: right;
+            font-weight: 900;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            color: var(--blue2);
+        }
+
+        .mutedCell {
+            color: var(--muted);
+            font-weight: 650;
+            font-size: 12.5px;
+            margin-top: 4px;
+        }
+
+        .rowTitle {
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .pillSmall {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #334155;
+        }
+
+        .pillSmall i {
+            color: var(--blue);
+        }
+
+        /* Timeline */
+        .timelineCard {
+            border: 1px solid var(--border2);
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: var(--shadow2);
+            overflow: hidden;
+        }
+
+        .timelineTop {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border2);
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .timelineTop .tTitle {
+            font-weight: 900;
+            letter-spacing: -0.2px;
+        }
+
+        .timelineTop .tSub {
+            font-size: 12.5px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .gantt {
+            padding: 14px 16px 16px;
+        }
+
+        /* 4 months => 16 weeks scale */
+        .scale,
+        .barRow {
+            display: grid;
+            grid-template-columns: 140px repeat(16, 1fr);
+            gap: 6px;
+            align-items: center;
+        }
+
+        .scale {
+            margin-bottom: 10px;
+        }
+
+        .scale .lbl {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scale .wk {
+            text-align: center;
+            color: var(--muted2);
+            font-size: 11px;
+            font-weight: 900;
+            padding: 6px 0;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #eef2f7;
+        }
+
+        .barRow {
+            margin: 10px 0;
+        }
+
+        .barRow .name {
+            font-size: 12.5px;
+            font-weight: 900;
+            color: #0f172a;
+            padding-right: 10px;
+        }
+
+        .bar {
+            grid-column: var(--start) / var(--end);
+            height: 12px;
+            border-radius: 999px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 10px 16px rgba(2, 8, 23, 0.08);
+        }
+
+        .bar.blue {
+            background: var(--gradBlue);
+        }
+
+        .bar.orange {
+            background: var(--gradOrange);
+        }
+
+        .bar.gray {
+            background: linear-gradient(135deg, #94a3b8, #64748b);
+        }
+
+        .bar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+            transform: translateX(-35%);
+        }
+
+        .note {
+            padding: 14px 14px;
+            border-radius: 16px;
+            border: 1px solid #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+            font-weight: 650;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .terms {
+            border: 1px solid var(--border2);
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: var(--shadow2);
+            padding: 14px 16px 16px;
+        }
+
+        .terms ul {
+            margin: 8px 0 0 18px;
+            padding: 0;
+        }
+
+        .terms li {
+            margin: 7px 0;
+            color: var(--muted);
+            font-weight: 650;
+            font-size: 13px;
+        }
+
+        .totalBlock {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            margin-top: 14px;
+            padding: 16px 16px;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .totalBlock .left .t1 {
+            font-weight: 900;
+            font-size: 13px;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .totalBlock .left .t2 {
+            font-weight: 900;
+            font-size: 18px;
+            letter-spacing: -0.2px;
+        }
+
+        .totalBlock .right {
+            text-align: right;
+        }
+
+        .totalBlock .right .amt {
+            font-weight: 1000;
+            font-size: 18px;
+            color: var(--orange);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .totalBlock .right .sub {
+            margin-top: 3px;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .footer {
+            margin-top: 16px;
+            text-align: center;
+            color: var(--muted);
+            font-weight: 650;
+            font-size: 12.5px;
+        }
+
+        /* Floating actions */
+        .actions {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            border-radius: 999px;
+            padding: 14px 18px;
+            font-weight: 900;
+            font-size: 13px;
+            color: #fff;
+            background: var(--gradBlue);
+            box-shadow: 0 16px 26px rgba(0, 133, 202, 0.26);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            min-width: 190px;
+        }
+
+        .btn.orange {
+            background: var(--gradOrange);
+            box-shadow: 0 16px 26px rgba(253, 129, 18, 0.22);
+        }
+
+        .no-print {
+            display: inline-flex;
+        }
+
+        @media (max-width: 980px) {
+            .header {
+                grid-template-columns: 1fr;
+                padding: 28px 22px 14px;
+            }
+
+            .meta {
+                text-align: left;
+            }
+
+            .summary {
+                padding: 18px 22px 22px;
+            }
+
+            .goLiveRow {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 0 22px 28px;
+            }
+
+            .grid2 {
+                grid-template-columns: 1fr;
+            }
+
+            .scale,
+            .barRow {
+                grid-template-columns: 120px repeat(16, 1fr);
+            }
+
+            .actions {
+                right: 12px;
+                bottom: 12px;
+            }
+
+            .btn {
+                min-width: 170px;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 10mm 12mm;
+            }
+
+            html,
+            body {
+                background: #fff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .actions,
+            .no-print {
+                display: none !important;
+            }
+
+            .wrap {
+                max-width: 186mm !important;
+                margin: 0 auto !important;
+            }
+
+            .doc {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            .header,
+            .summary,
+            .content {
+                padding-left: 10mm !important;
+                padding-right: 10mm !important;
+            }
+
+            .header {
+                padding-top: 10mm !important;
+            }
+
+            .content {
+                padding-bottom: 8mm !important;
+            }
+
+            thead {
+                display: table-header-group !important;
+            }
+
+            .doc::before,
+            .doc::after {
+                opacity: 0.5 !important;
+            }
+        }
+
+        /* PDF Export Optimizations */
+        body.exporting-pdf {
+            width: 794px !important;
+            /* A4 width in px at 96dpi */
+            max-width: 794px !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            background: #fff !important;
+            overflow: visible !important;
+        }
+
+        body.exporting-pdf .wrap {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body.exporting-pdf .doc {
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: #fff !important;
+            width: 100% !important;
+        }
+
+        body.exporting-pdf .actions,
+        body.exporting-pdf .no-print {
+            display: none !important;
+        }
+
+        /* PDF Page Break Handling */
+        .section,
+        .phase,
+        .timelineCard,
+        .goLiveRow,
+        .totalBlock,
+        tr {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        /* Header Fix for PDF */
+        body.exporting-pdf .header {
+            grid-template-columns: 0.6fr 1.4fr !important;
+            gap: 16px !important;
+        }
+
+        body.exporting-pdf .meta .title {
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Floating buttons -->
+    <div class="actions no-print">
+        <button class="btn" id="btnPrint"><i class="fa-solid fa-file-pdf"></i> Save as PDF</button>
+        <button class="btn orange" id="btnEdit"><i class="fa-solid fa-pen-to-square"></i> Edit placeholders</button>
+    </div>
+
+    <div class="wrap">
+        <div class="doc">
+            <!-- Header -->
+            <div class="header">
+                <div class="brand">
+                    <div class="logoMark">N</div>
+                    <div>
+                        <h1>NexviTech</h1>
+                        <div class="sub">India Pvt Ltd</div>
+                    </div>
+                </div>
+
+                <div class="meta">
+                    <div class="title">High-Level Vendor Quote (Phase-wise)</div>
+                    <div class="desc">Sujit Lomate | +91 7888042423 | +91 7387331026</div>
+                    <div class="line">
+                        <span class="chip"><i class="fa-regular fa-calendar"></i> <span id="docDate">Jan 21,
+                                2026</span></span>
+                        <span class="chip"><i class="fa-solid fa-users"></i> Team: 8</span>
+                        <span class="chip"><i class="fa-solid fa-clock"></i> Timeline: 4 months</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary (Page 1) -->
+            <div class="summary">
+                <div class="hero">
+                    <div class="kicker"><span class="dot"></span> Proposal Snapshot</div>
+                    <h2>Deploy Phase 1 in 2 months, complete Phase 2 & 3 in the next 2 months.</h2>
+                    <p>
+                        This quote is structured for High level Scope,We will provide a detailed SOW
+                        after discovery, data mapping validation, and API access confirmation.
+                    </p>
+                </div>
+
+                <!-- Go-Live cards side by side -->
+                <div class="goLiveRow">
+                    <div class="goCard">
+                        <div class="goLeft">
+                            <div class="goLabel">Go-Live 1</div>
+                            <div class="goValue">End of Month 2</div>
+                            <div class="goSub">Core CRM + Migration + Baseline Integrations</div>
+                        </div>
+                        <div class="goIcon"><i class="fa-solid fa-rocket"></i></div>
+                    </div>
+
+                    <div class="goCard orange">
+                        <div class="goLeft">
+                            <div class="goLabel">Go-Live 2</div>
+                            <div class="goValue">End of Month 4</div>
+                            <div class="goSub">WhatsApp + Marketing Automation + Analytics</div>
+                        </div>
+                        <div class="goIcon"><i class="fa-solid fa-layer-group"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+
+                <!-- 1) Scope -->
+                <div class="section">
+                    <div class="secHead">
+                        <div class="secTitle">
+                            <div class="secIcon"><i class="fa-solid fa-diagram-project"></i></div>
+                            <div>
+                                <h3>1) Scope of Work (Phase-wise)</h3>
+                                <p>Aligned to client’s Phase 1 / Phase 2 / Phase 3 plan</p>
+                            </div>
+                        </div>
+                        <div class="rightNote">Two deployments • Month 2 & Month 4</div>
+                    </div>
+
+                    <div class="grid2">
+                        <div class="phase">
+                            <div class="phaseTop">
+                                <div>
+                                    <h4>Phase 1 — Core CRM Foundation (Deployment 1)</h4>
+                                    <div class="mutedCell">Months 1–2 (Weeks 1–8)</div>
+                                </div>
+                                <div class="tag"><i class="fa-solid fa-circle-check"></i> Go-Live: Month 2</div>
+                            </div>
+                            <div class="phaseBody">
+                                <ul>
+                                    <li><b>Customer Management:</b> profiles, categorization (B2B/B2C), interaction
+                                        timeline, notes</li>
+                                    <li><b>Role Access:</b> Managers, Sales, Finance/Admin, Shopify Specialist (RBAC)
+                                    </li>
+                                    <li><b>Legacy Migration:</b> import + mapping + validation + dedupe reporting</li>
+                                    <li><b>Integrations (baseline):</b> Shopify + QuickBooks sync (customers, products,
+                                        orders, invoices, payments)</li>
+                                    <li><b>Sales Essentials:</b> order management views, assignment workflow, basic
+                                        performance tracking</li>
+                                    <li><b>Admin:</b> user management + audit-ready event logging foundation</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="phase">
+                            <div class="phaseTop">
+                                <div>
+                                    <h4>Phase 2 — WhatsApp & Marketing Automation</h4>
+                                    <div class="mutedCell">Months 3–4 (Weeks 9–16) — Deployment 2</div>
+                                </div>
+                                <div class="tag"><i class="fa-brands fa-whatsapp"></i> Go-Live: Month 4</div>
+                            </div>
+                            <div class="phaseBody">
+                                <ul>
+                                    <li><b>WhatsApp Business API:</b> provider integration, template messaging, webhooks
+                                    </li>
+                                    <li><b>Campaign Manager:</b> create/schedule campaigns, throttling, retries</li>
+                                    <li><b>Segmentation:</b> saved segments, preference-based targeting, suppression
+                                        list (opt-outs, invalids)</li>
+                                    <li><b>Tracking:</b> sent/delivered + read/reply/CTA where provider supports</li>
+                                    <li><b>Conversion:</b> CTA to RSVP / purchase via microsite or Shopify flow
+                                        (finalized in discovery)</li>
+                                    <li><b>Marketing analytics:</b> campaign KPIs & conversion funnel</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="phase" style="margin-top:16px;">
+                        <div class="phaseTop">
+                            <div>
+                                <h4>Phase 3 — Advanced Reporting & Analytics (Deployment 2)</h4>
+                                <div class="mutedCell">Months 3–4 (Weeks 13–16 overlap) — dashboards + predictive
+                                    baseline</div>
+                            </div>
+                            <div class="tag"><i class="fa-solid fa-chart-line"></i> Go-Live: Month 4</div>
+                        </div>
+                        <div class="phaseBody">
+                            <ul>
+                                <li><b>Advanced dashboards:</b> sales performance, customer insights, campaign ROI
+                                    funnel</li>
+                                <li><b>Inventory integration depth:</b> discrepancy reporting + sync rules
+                                    (source-of-truth agreed)</li>
+                                <li><b>Predictive baseline:</b> simple propensity / churn baseline (depends on data
+                                    quality & volume)</li>
+                                <li><b>Hardening:</b> monitoring hooks, audit logs, backup-ready architecture</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="note">
+                        <b>Note:</b> This is a high-level scope.Final scope is confirmed after discovery and data
+                        mapping validation.
+                    </div>
+                </div>
+
+                <!-- 2) Timeline -->
+                <div class="section">
+                    <div class="secHead">
+                        <div class="secTitle">
+                            <div class="secIcon"><i class="fa-solid fa-calendar-check"></i></div>
+                            <div>
+                                <h3>2) Delivery Timeline (4 Months)</h3>
+                                <p>Week-wise delivery with two go-lives (Month 2 and Month 4)</p>
+                            </div>
+                        </div>
+                        <div class="rightNote">Weeks 1–16</div>
+                    </div>
+
+                    <div class="timelineCard">
+                        <div class="timelineTop">
+                            <div>
+                                <div class="tTitle">Project Plan</div>
+                                <div class="tSub">Gantt-style overview for stakeholder clarity</div>
+                            </div>
+                            <div class="chip"><i class="fa-solid fa-rocket"></i> Deployment 1: Week 8 • Deployment 2:
+                                Week 16</div>
+                        </div>
+
+                        <div class="gantt">
+                            <div class="scale">
+                                <div class="lbl">Weeks</div>
+                                <div class="wk">1</div>
+                                <div class="wk">2</div>
+                                <div class="wk">3</div>
+                                <div class="wk">4</div>
+                                <div class="wk">5</div>
+                                <div class="wk">6</div>
+                                <div class="wk">7</div>
+                                <div class="wk">8</div>
+                                <div class="wk">9</div>
+                                <div class="wk">10</div>
+                                <div class="wk">11</div>
+                                <div class="wk">12</div>
+                                <div class="wk">13</div>
+                                <div class="wk">14</div>
+                                <div class="wk">15</div>
+                                <div class="wk">16</div>
+                            </div>
+
+                            <div class="barRow">
+                                <div class="name">Kickoff + Discovery</div>
+                                <div class="bar gray" style="--start:2; --end:4;"></div>
+                            </div>
+
+                            <div class="barRow">
+                                <div class="name">Core CRM + RBAC</div>
+                                <div class="bar blue" style="--start:3; --end:7;"></div>
+                            </div>
+
+                            <div class="barRow">
+                                <div class="name">Legacy Migration</div>
+                                <div class="bar blue" style="--start:5; --end:9;"></div>
+                            </div>
+
+                            <div class="barRow">
+                                <div class="name">Shopify + QuickBooks (baseline)</div>
+                                <div class="bar blue" style="--start:6; --end:9;"></div>
+                            </div>
+
+                            <div class="barRow">
+                                <div class="name">Phase 1 UAT + Go-Live 1</div>
+                                <div class="bar orange" style="--start:9; --end:10;"></div>
+                            </div>
+
+                            <div class="barRow">
+                                <div class="name">WhatsApp API + Campaigns</div>
+                                <div class="bar blue" style="--start:10; --end:14;"></div>
+                            </div>
+
+                            <div class="barRow">
+                                <div class="name">Marketing automation + tracking</div>
+                                <div class="bar blue" style="--start:12; --end:16;"></div>
+                            </div>
+
+                            <div class="barRow">
+                                <div class="name">Analytics + Reporting + Predictive</div>
+                                <div class="bar blue" style="--start:13; --end:18;"></div>
+                            </div>
+
+                            <div class="barRow">
+                                <div class="name">Final UAT + Go-Live 2</div>
+                                <div class="bar orange" style="--start:17; --end:18;"></div>
+                            </div>
+
+                            <div class="note" style="margin-top:12px;">
+                                <b>Client dependencies impacting delivery:</b> API credentials, legacy exports
+                                readiness, WhatsApp
+                                provider onboarding + template approvals, and UAT stakeholder availability.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3) Commercials -->
+                <div class="section">
+                    <div class="secHead">
+                        <div class="secTitle">
+                            <div class="secIcon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                            <div>
+                                <h3>3) Commercial Proposal (High-Level Quote)</h3>
+                                <p>Phase-wise cost split for shortlisting & buy-in</p>
+                            </div>
+                        </div>
+                        <div class="rightNote">Total: ₹39,50,000</div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 58%;">Phase / Package</th>
+                                <th style="width: 18%;">Timeline</th>
+                                <th style="width: 24%;" class="money">Cost (INR)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="rowTitle">Phase 1 — Core CRM + Migration + Baseline Integrations
+                                        (Deployment 1)</div>
+                                    <div class="mutedCell">
+                                        Customer management, RBAC, admin framework, legacy data migration, Shopify +
+                                        QuickBooks baseline sync,
+                                        sales essentials, UAT + production deployment.
+                                    </div>
+                                    <span class="pillSmall"><i class="fa-solid fa-circle-check"></i> Go-Live: End of
+                                        Month 2</span>
+                                </td>
+                                <td>
+                                    Weeks 1–8
+                                    <div class="mutedCell">Includes UAT + training</div>
+                                </td>
+                                <td class="money">₹23,50,000</td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="rowTitle">Phase 2 + 3 — WhatsApp + Marketing Automation + Analytics
+                                        (Deployment 2)</div>
+                                    <div class="mutedCell">
+                                        WhatsApp Business API integration, campaign manager, segmentation + suppression,
+                                        tracked communications (where supported), conversion flows, dashboards,
+                                        predictive baseline.
+                                    </div>
+                                    <span class="pillSmall"><i class="fa-solid fa-flag-checkered"></i> Go-Live: End of
+                                        Month 4</span>
+                                </td>
+                                <td>
+                                    Weeks 9–16
+                                    <div class="mutedCell">Includes final UAT + go-live</div>
+                                </td>
+                                <td class="money">₹16,00,000</td>
+                            </tr>
+
+                            <tr style="background:#f8fafc;">
+                                <td colspan="2" class="money" style="text-align:right; color:#0f172a;">Total Development
+                                    Cost</td>
+                                <td class="money" style="color: var(--orange); font-size: 16px;">₹39,50,000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="totalBlock">
+                        <div class="left">
+                            <div class="t1">AMC (Monthly)</div>
+                            <div class="t2">₹3,00,000 / yr</div>
+                        </div>
+                        <div class="right">
+                            <div class="amt">Post Go-Live Support</div>
+                            <div class="sub">Bug fixes • security patching • minor improvements • operational support
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="note">
+                        <b>Not included:</b> WhatsApp provider subscription fees and WhatsApp conversation/message
+                        charges (billed as
+                        per provider + Meta pricing), plus any paid plan upgrades for Shopify/QuickBooks.
+                    </div>
+                </div>
+
+                <!-- 4) Payment schedule -->
+                <div class="section">
+                    <div class="secHead">
+                        <div class="secTitle">
+                            <div class="secIcon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <div>
+                                <h3>4) Payment Schedule</h3>
+                                <p>Milestone-based for controlled risk and smooth delivery</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40%;">Milestone</th>
+                                <th>Trigger</th>
+                                <th style="width: 20%;" class="money">Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="rowTitle">Step 1 — Project Kickoff</div>
+                                    <div class="mutedCell">Week 1</div>
+                                </td>
+                                <td>Scope confirmation + access setup + team allocation</td>
+                                <td class="money">30%</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="rowTitle">Step 2 — Phase 1 UAT Release</div>
+                                    <div class="mutedCell">End of Week 7</div>
+                                </td>
+                                <td>Phase 1 delivered to client for UAT</td>
+                                <td class="money">40%</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="rowTitle">Step 3 — Deployment 1 Go-Live</div>
+                                    <div class="mutedCell">End of Week 8</div>
+                                </td>
+                                <td>Production deployment + training + stabilization</td>
+                                <td class="money">20%</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="rowTitle">Step 4 — Deployment 2 Go-Live + Handover</div>
+                                    <div class="mutedCell">End of Week 16</div>
+                                </td>
+                                <td>Final UAT sign-off + production deployment + documentation</td>
+                                <td class="money">10%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 5) Assumptions / Terms -->
+                <div class="section">
+                    <div class="secHead">
+                        <div class="secTitle">
+                            <div class="secIcon"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div>
+                                <h3>5) Assumptions & Terms</h3>
+                                <p>To keep delivery predictable and scope-controlled</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="terms">
+                        <ul>
+                            <li>Prices are exclusive of applicable taxes (if any).</li>
+                            <li>Delivery timeline assumes timely client dependencies: data exports, API credentials,
+                                WhatsApp provider onboarding + template approvals, and UAT availability.</li>
+                            <li>Any scope additions beyond this proposal will be quoted separately.</li>
+                            <li>Predictive analytics is delivered as a baseline insight layer subject to data quality
+                                and volume.</li>
+                            <li>We will share a detailed SOW, final architecture, and final pricing after discovery and
+                                data mapping validation.</li>
+                        </ul>
+
+
+                    </div>
+
+                    <div class="footer">
+                        NexviTech India Pvt Ltd | Confidential Document
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Print
+        document.getElementById("btnPrint").addEventListener("click", () => {
+            const btn = document.getElementById("btnPrint");
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+
+            // Add downloading class to body to force layout
+            document.body.classList.add('exporting-pdf');
+
+            const element = document.querySelector('.doc');
+            const opt = {
+                margin: [0, 0, 0, 0], // Top, Left, Bottom, Right
+                filename: 'CRM Implementation.pdf',
+                image: {
+                    type: 'jpeg',
+                    quality: 1
+                },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    scrollY: 0,
+                    letterRendering: true
+                },
+                jsPDF: {
+                    unit: 'pt',
+                    format: 'a4', // 595.28 x 841.89 pt
+                    orientation: 'portrait'
+                },
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                document.body.classList.remove('exporting-pdf');
+                btn.innerHTML = originalText;
+            });
+        });
+
+        // Set date
+        const d = new Date();
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        document.getElementById("docDate").textContent = `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+
+        // Quick edit placeholders
+        document.getElementById("btnEdit").addEventListener("click", () => {
+            const total = prompt("Total Development Cost (e.g., 39,50,000):", "39,50,000");
+            const amc = prompt("AMC per month (e.g., 3,00,000):", "3,00,000");
+            if (!total || !amc) return;
+
+            document.body.querySelectorAll("*").forEach(el => {
+                const t = el.textContent.trim();
+                if (t === "₹39,50,000") el.textContent = `₹${total}`;
+                if (t === "Total: ₹39,50,000") el.textContent = `Total: ₹${total}`;
+                if (t === "₹3,00,000 / yr") el.textContent = `₹${amc} / yr`;
+            });
+
+            alert("Updated. Click 'Save as PDF'.");
+        });
+    </script>
+</body>
+
+</html>

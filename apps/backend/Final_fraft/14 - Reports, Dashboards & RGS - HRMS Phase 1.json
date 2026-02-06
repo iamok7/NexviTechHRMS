@@ -1,0 +1,820 @@
+{
+    "info": {
+        "_postman_id": "00000000-0000-0000-0000-000000000214",
+        "name": "14 - Reports, Dashboards & RGS - HRMS Phase 1",
+        "description": "HR & Payroll dashboards + RGS Report Generation System. Uses admin_access_token and emp_access_token (do not rename).",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "00 - Auth (Admin + Employee)",
+            "item": [
+                {
+                    "name": "01 - Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/healthz",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "healthz"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Admin Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "// Top-level tokens: access, refresh",
+                                    "if (json.access) {",
+                                    "  pm.collectionVariables.set('admin_access_token', json.access);",
+                                    "}",
+                                    "if (json.refresh) {",
+                                    "  pm.collectionVariables.set('admin_refresh_token', json.refresh);",
+                                    "}",
+                                    "",
+                                    "// User + company",
+                                    "if (json.user) {",
+                                    "  if (json.user.id) {",
+                                    "    pm.collectionVariables.set('admin_user_id', json.user.id.toString());",
+                                    "  }",
+                                    "  if (json.user.company_id) {",
+                                    "    pm.collectionVariables.set('company_id', json.user.company_id.toString());",
+                                    "  }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "03 - Admin Refresh",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_refresh_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "refresh"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "if (json.access) {",
+                                    "  pm.collectionVariables.set('admin_access_token', json.access);",
+                                    "}",
+                                    "if (json.refresh) {",
+                                    "  pm.collectionVariables.set('admin_refresh_token', json.refresh);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - Employee Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{emp_email}}\",\n  \"password\": \"{{emp_password}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "if (json.access) {",
+                                    "  pm.collectionVariables.set('emp_access_token', json.access);",
+                                    "}",
+                                    "if (json.refresh) {",
+                                    "  pm.collectionVariables.set('emp_refresh_token', json.refresh);",
+                                    "}",
+                                    "",
+                                    "if (json.user && json.user.id) {",
+                                    "  pm.collectionVariables.set('emp_user_id', json.user.id.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "05 - Employee Me",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{emp_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "let empId = null;",
+                                    "if (json && json.data) {",
+                                    "  if (json.data.employee_id) {",
+                                    "    empId = json.data.employee_id;",
+                                    "  } else if (json.data.employee && json.data.employee.id) {",
+                                    "    empId = json.data.employee.id;",
+                                    "  }",
+                                    "}",
+                                    "if (empId) {",
+                                    "  pm.collectionVariables.set('emp_employee_id', empId.toString());",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "01 - HR Dashboards",
+            "item": [
+                {
+                    "name": "01 - HR Dashboard (Aggregate)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/hr/dashboard?company_id={{company_id}}&date={{dashboard_date}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "hr",
+                                "dashboard"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "location_id",
+                                    "value": "{{hr_location_id}}",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "date",
+                                    "value": "{{dashboard_date}}",
+                                    "disabled": false
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "01b - Global HR Dashboard",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/hr/dashboard?date={{dashboard_date}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "hr",
+                                "dashboard"
+                            ],
+                            "query": [
+                                {
+                                    "key": "date",
+                                    "value": "{{dashboard_date}}",
+                                    "disabled": false
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - HR Summary (Cards)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/dashboard/hr/summary?company_id={{company_id}}&date={{dashboard_date}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "dashboard",
+                                "hr",
+                                "summary"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "date",
+                                    "value": "{{dashboard_date}}",
+                                    "disabled": false
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Attendance Trend (From/To)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/dashboard/hr/attendance-trend?company_id={{company_id}}&from={{hr_trend_from}}&to={{hr_trend_to}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "dashboard",
+                                "hr",
+                                "attendance-trend"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "from",
+                                    "value": "{{hr_trend_from}}"
+                                },
+                                {
+                                    "key": "to",
+                                    "value": "{{hr_trend_to}}"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "02 - Payroll Dashboards",
+            "item": [
+                {
+                    "name": "01 - Payroll Summary (Current/Year-Month)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/dashboard/payroll/summary?company_id={{company_id}}&year={{year}}&month={{month}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "dashboard",
+                                "payroll",
+                                "summary"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "year",
+                                    "value": "{{year}}",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "{{month}}",
+                                    "disabled": false
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "02 - Payroll Trend (Last N Months)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/dashboard/payroll/trend?company_id={{company_id}}&months={{payroll_trend_months}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "dashboard",
+                                "payroll",
+                                "trend"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "{{company_id}}"
+                                },
+                                {
+                                    "key": "months",
+                                    "value": "{{payroll_trend_months}}"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "03 - RGS Reports & Runs",
+            "item": [
+                {
+                    "name": "01 - List RGS Reports (All / By Category)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rgs/reports?category={{rgs_category}}&page=1&limit=50",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rgs",
+                                "reports"
+                            ],
+                            "query": [
+                                {
+                                    "key": "category",
+                                    "value": "{{rgs_category}}",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "50"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "if (json && json.data && Array.isArray(json.data) && json.data.length > 0) {",
+                                    "  const first = json.data[0];",
+                                    "  if (first.id) {",
+                                    "    pm.collectionVariables.set('rgs_report_id', first.id.toString());",
+                                    "  }",
+                                    "  if (first.code) {",
+                                    "    pm.collectionVariables.set('rgs_report_code', first.code.toString());",
+                                    "  }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - Get RGS Report Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rgs/reports/{{rgs_report_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rgs",
+                                "reports",
+                                "{{rgs_report_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "03 - Run RGS Report (by Code)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"params\": {\n    \"company_id\": {{company_id}},\n    \"month\": {{month}},\n    \"year\": {{year}}\n  }\n}\n",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rgs/reports/{{rgs_report_code}}/run",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rgs",
+                                "reports",
+                                "{{rgs_report_code}}",
+                                "run"
+                            ]
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "let json = {};",
+                                    "try { json = pm.response.json(); } catch (e) { console.log('No JSON'); }",
+                                    "",
+                                    "if (json && json.data && json.data.run) {",
+                                    "  const run = json.data.run;",
+                                    "  if (run.id) {",
+                                    "    pm.collectionVariables.set('rgs_run_id', run.id.toString());",
+                                    "  }",
+                                    "}",
+                                    "if (json && json.data && json.data.outputs && json.data.outputs.length > 0) {",
+                                    "  const out = json.data.outputs[0];",
+                                    "  if (out.id) {",
+                                    "    pm.collectionVariables.set('rgs_output_id', out.id.toString());",
+                                    "  }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - Get RGS Run Status",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rgs/runs/{{rgs_run_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rgs",
+                                "runs",
+                                "{{rgs_run_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "05 - Download RGS Output File",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_access_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/rgs/outputs/{{rgs_output_id}}/download",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "rgs",
+                                "outputs",
+                                "{{rgs_output_id}}",
+                                "download"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:5000"
+        },
+        {
+            "key": "admin_email",
+            "value": "admin@demo.local"
+        },
+        {
+            "key": "admin_password",
+            "value": "4445"
+        },
+        {
+            "key": "emp_email",
+            "value": "omkarl@swstk.in"
+        },
+        {
+            "key": "emp_password",
+            "value": "Welcome123"
+        },
+        {
+            "key": "admin_access_token",
+            "value": ""
+        },
+        {
+            "key": "admin_refresh_token",
+            "value": ""
+        },
+        {
+            "key": "admin_user_id",
+            "value": ""
+        },
+        {
+            "key": "emp_access_token",
+            "value": ""
+        },
+        {
+            "key": "emp_refresh_token",
+            "value": ""
+        },
+        {
+            "key": "emp_user_id",
+            "value": ""
+        },
+        {
+            "key": "emp_employee_id",
+            "value": ""
+        },
+        {
+            "key": "company_id",
+            "value": ""
+        },
+        {
+            "key": "dashboard_date",
+            "value": "2025-01-01"
+        },
+        {
+            "key": "hr_location_id",
+            "value": ""
+        },
+        {
+            "key": "hr_trend_from",
+            "value": "2025-01-01"
+        },
+        {
+            "key": "hr_trend_to",
+            "value": "2025-01-31"
+        },
+        {
+            "key": "year",
+            "value": "2025"
+        },
+        {
+            "key": "month",
+            "value": "1"
+        },
+        {
+            "key": "payroll_trend_months",
+            "value": "6"
+        },
+        {
+            "key": "rgs_category",
+            "value": ""
+        },
+        {
+            "key": "rgs_report_id",
+            "value": ""
+        },
+        {
+            "key": "rgs_report_code",
+            "value": ""
+        },
+        {
+            "key": "rgs_run_id",
+            "value": ""
+        },
+        {
+            "key": "rgs_output_id",
+            "value": ""
+        },
+        {
+            "key": "rgs_from",
+            "value": "2025-01-01"
+        },
+        {
+            "key": "rgs_to",
+            "value": "2025-01-31"
+        }
+    ]
+}

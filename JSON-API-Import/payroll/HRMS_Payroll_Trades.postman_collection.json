@@ -1,0 +1,245 @@
+{
+  "info": {
+    "name": "HRMS Payroll & Trades (Local)",
+    "_postman_id": "b500610e-3c3d-4360-9677-9c59057b10ac",
+    "description": "Postman collection for HRMS backend (auth, health, trades). Uses collection variables {{base_url}} and {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (JWT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"4445\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Returns access_token & refresh_token on success."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.access_token) {",
+                  "  pm.collectionVariables.set('token', json.data.access_token);",
+                  "  pm.test('Saved token to collection variables', function () {",
+                  "    pm.expect(pm.collectionVariables.get('token')).to.be.a('string');",
+                  "  });",
+                  "} else {",
+                  "  pm.test('Login response has access_token', function () {",
+                  "    pm.expect.fail('No access_token found in response');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Healthz",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/healthz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "healthz"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trades (Categories)",
+      "item": [
+        {
+          "name": "Create Trade (Painter)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PAINTER\",\n  \"name\": \"Painter\",\n  \"per_day_rate\": 900,\n  \"ot_rate\": 150,\n  \"min_wage_zone\": \"MH-ZONE-I\",\n  \"min_wage_skill\": \"Skilled\",\n  \"effective_from\": \"2025-10-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/trades",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trades"
+              ]
+            },
+            "description": "Requires permission payroll.trades.write"
+          }
+        },
+        {
+          "name": "List Trades",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/trades?page=1&size=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trades"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Requires permission payroll.trades.read"
+          }
+        },
+        {
+          "name": "Get Trade by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/trades/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trades",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Patch Trade (toggle active / update min_wage fields)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true,\n  \"min_wage_zone\": \"MH-ZONE-II\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/trades/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trades",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "New Rate Version",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"per_day_rate\": 950,\n  \"ot_rate\": 160,\n  \"effective_from\": \"2025-11-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/trades/:id/rates",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trades",
+                ":id",
+                "rates"
+              ]
+            },
+            "description": "Closes current version (effective_to = day-before) and creates new one."
+          }
+        }
+      ]
+    }
+  ]
+}

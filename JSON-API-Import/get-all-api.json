@@ -1,0 +1,62 @@
+{
+  "info": { "name": "RBAC – Route Inventory (All APIs)", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    {
+      "name": "GET /api/v1/rbac/system/routes  (ALL routes)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{base_url}}/api/v1/rbac/system/routes", "host": ["{{base_url}}"], "path": ["api","v1","rbac","system","routes"] }
+      }
+    },
+    {
+      "name": "GET /api/v1/rbac/system/routes?prefix=/api/&counts_only=true",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/v1/rbac/system/routes?prefix=/api/&counts_only=true",
+          "host": ["{{base_url}}"],
+          "path": ["api","v1","rbac","system","routes"],
+          "query": [
+            { "key": "prefix", "value": "/api/" },
+            { "key": "counts_only", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/rbac/system/routes?only_get=true&prefix=/api/v1/",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/v1/rbac/system/routes?only_get=true&prefix=/api/v1/",
+          "host": ["{{base_url}}"],
+          "path": ["api","v1","rbac","system","routes"],
+          "query": [
+            { "key": "only_get", "value": "true" },
+            { "key": "prefix", "value": "/api/v1/" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/rbac/system/routes?blueprint=employees,attendance&prefix=/api/v1/&counts_only=true",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/v1/rbac/system/routes?blueprint=employees,attendance&prefix=/api/v1/&counts_only=true",
+          "host": ["{{base_url}}"],
+          "path": ["api","v1","rbac","system","routes"],
+          "query": [
+            { "key": "blueprint", "value": "employees,attendance" },
+            { "key": "prefix", "value": "/api/v1/" },
+            { "key": "counts_only", "value": "true" }
+          ]
+        }
+      }
+    }
+  ]
+}

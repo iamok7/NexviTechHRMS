@@ -1,0 +1,10 @@
+/api/v1/employees/attendance/import
+/api/v1/attendance/punches/import
+/api/v1/attendance/import/sheet
+/api/v1/attendance/import/jobs
+/api/v1/attendance/import/jobs/<int:job_id>
+/api/v1/employees/import/template
+/api/v1/employees/import/upload
+/api/v1/payroll/templates
+/api/v1/payroll/templates
+/api/v1/payroll/templates

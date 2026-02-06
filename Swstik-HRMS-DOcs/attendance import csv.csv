@@ -1,0 +1,21 @@
+employee_id,ts,kind,source,note
+1,2025-09-16 09:01:00,in,device,kiosk-02
+1,2025-09-16 18:56:00,out,device,kiosk-02
+2,2025-09-16 09:02:00,in,device,kiosk-03
+2,2025-09-16 18:57:00,out,device,kiosk-03
+3,2025-09-16 09:03:00,in,device,kiosk-01
+3,2025-09-16 18:58:00,out,device,kiosk-01
+4,2025-09-16 09:04:00,in,device,kiosk-02
+4,2025-09-16 18:59:00,out,device,kiosk-02
+5,2025-09-16 09:05:00,in,device,kiosk-03
+5,2025-09-16 18:00:00,out,device,kiosk-03
+6,2025-09-16 09:06:00,in,device,kiosk-01
+6,2025-09-16 18:01:00,out,device,kiosk-01
+7,2025-09-16 09:07:00,in,device,kiosk-02
+7,2025-09-16 18:02:00,out,device,kiosk-02
+8,2025-09-16 09:08:00,in,device,kiosk-03
+8,2025-09-16 18:03:00,out,device,kiosk-03
+9,2025-09-16 09:09:00,in,device,kiosk-01
+9,2025-09-16 18:04:00,out,device,kiosk-01
+10,2025-09-16 09:10:00,in,device,kiosk-02
+10,2025-09-16 18:05:00,out,device,kiosk-02

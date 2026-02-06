@@ -1,0 +1,279 @@
+हो, बरोबर – आपण **स्टेप ५** (Payroll basics) पर्यंतचे Postman collections केलेत.
+आता थेट **Next Step = Step 6 – Compliance (PF / ESIC / PT / LWF)** साठी full Postman JSON देत आहे 💪
+
+---
+
+## Step 6 – Compliance Postman Collection (import-ready JSON)
+
+हे JSON तू `.json` फाईलमध्ये सेव कर (उदा. `hrms_step6_compliance.json`) आणि Postman मध्ये **Import** कर:
+
+```json
+{
+  "info": {
+    "name": "HRMS – Step 6 – Compliance (PF / ESIC / PT / LWF)",
+    "description": "Step 6 of HRMS API flow – Compliance config + preview + apply.\nAssumes auth login returns access_token and we store it as {{access_token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://3.110.101.31"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "company_id",
+      "value": "1"
+    },
+    {
+      "key": "year",
+      "value": "2025"
+    },
+    {
+      "key": "month",
+      "value": "11"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 – Login (Admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@demo.local\",\n  \"password\": \"YOUR_ADMIN_PASSWORD\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login successful\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "let json = {};",
+              "try {",
+              "  json = pm.response.json();",
+              "} catch (e) {",
+              "  console.log(\"Login response is not JSON\", e);",
+              "}",
+              "",
+              "// Common patterns – adjust if needed based on actual response",
+              "if (json.access_token) {",
+              "  pm.environment.set(\"access_token\", json.access_token);",
+              "}",
+              "if (json.token) {",
+              "  pm.environment.set(\"access_token\", json.token);",
+              "}",
+              "if (json.data && json.data.access_token) {",
+              "  pm.environment.set(\"access_token\", json.data.access_token);",
+              "}",
+              "",
+              "// Try to infer company_id from user payload (optional)",
+              "if (json.user && json.user.company_id) {",
+              "  pm.environment.set(\"company_id\", String(json.user.company_id));",
+              "}",
+              "if (json.data && json.data.user && json.data.user.company_id) {",
+              "  pm.environment.set(\"company_id\", String(json.data.user.company_id));",
+              "}",
+              "",
+              "console.log(\"Stored access_token and company_id (if available) in environment\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 – Compliance – Introspect (supported types)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/compliance/_introspect",
+        "description": "Returns what compliance types (PF / ESIC / PT / LWF) and engines are supported by the system."
+      }
+    },
+    {
+      "name": "02 – Compliance – List Stat Config for Company",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/compliance/stat-config?company_id={{company_id}}",
+        "description": "Fetch current statutory configs (PF / ESIC / PT / LWF) for a company.\nUse this to see what slabs and rules are already defined."
+      }
+    },
+    {
+      "name": "03 – Compliance – Upsert PF Stat Config (Example)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/compliance/stat-config",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_id\": {{company_id}},\n  \"stat_type\": \"PF\",\n  \"code\": \"PF_DEFAULT_2025\",\n  \"label\": \"Default PF config 2025\",\n  \"effective_from\": \"2025-04-01\",\n  \"is_active\": true,\n  \"config\": {\n    \"employee_rate\": 0.12,\n    \"employer_rate\": 0.12,\n    \"wage_ceiling\": 15000,\n    \"rounding\": \"nearest_rupee\"\n  }\n}"
+        },
+        "description": "Create or update PF statutory config for a company.\n\nNOTE: Adjust JSON keys/names to match your actual /api/v1/compliance/stat-config schema if needed\n(fields here are a safe example for slabs and rates)."
+      }
+    },
+    {
+      "name": "04 – Compliance – Preview PF/ESIC/PT for month (Attendance + Payroll based)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/compliance/preview?company_id={{company_id}}&year={{year}}&month={{month}}",
+        "description": "Generate monthly compliance preview for given company/year/month.\nThis uses existing PayRun + AttendanceRollup data and the active compliance configs\n(PF / ESIC / PT / LWF) to compute statutory amounts.\n\nUse this BEFORE applying final compliance so you can inspect numbers."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Compliance preview responded\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "let json = {};",
+              "try {",
+              "  json = pm.response.json();",
+              "} catch (e) {",
+              "  console.log(\"Preview response is not JSON\", e);",
+              "}",
+              "",
+              "// If backend returns some preview_id or run_id, store it (optional)",
+              "if (json.preview_id) {",
+              "  pm.environment.set(\"compliance_preview_id\", String(json.preview_id));",
+              "}",
+              "if (json.data && json.data.preview_id) {",
+              "  pm.environment.set(\"compliance_preview_id\", String(json.data.preview_id));",
+              "}",
+              "console.log(\"Stored compliance_preview_id if present.\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 – Compliance – Apply for month (lock compliance)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/compliance/apply",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_id\": {{company_id}},\n  \"year\": {{year}},\n  \"month\": {{month}},\n  \"confirm\": true\n  \n  /*\n    If your API expects preview_id or specific stat types, you can add: \n    \"preview_id\": {{compliance_preview_id}},\n    \"stat_types\": [\"PF\", \"ESIC\", \"PT\", \"LWF\"]\n  */\n}"
+        },
+        "description": "Apply / lock monthly compliance for PF / ESIC / PT / LWF for given month.\n\nTypically called after verifying the /preview response looks correct.\nThis will persist statutory summaries/challans and mark compliance as completed for that period."
+      }
+    },
+    {
+      "name": "06 – Compliance – List Applied Months / History (if available)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/compliance/configs?company_id={{company_id}}",
+        "description": "Optional – some implementations expose a list of compliance configs/history here.\nIf your actual route is different (e.g. /history, /runs, etc.), adjust the path.\n\nUse this request to see which months/periods have compliance applied."
+      }
+    }
+  ]
+}
+```
+
+---
+
+## हे Step 6 काय करते? (थोडक्यात flow)
+
+या collection मधला flow असा आहे:
+
+1. **Login (00 – Login)**
+
+   * Admin credentials वापरून `/api/v1/auth/login`
+   * Tests script → `{{access_token}}` आणि शक्य असेल तर `{{company_id}}` env मध्ये सेट.
+
+2. **Introspect (01 – _introspect)**
+
+   * `/api/v1/compliance/_introspect`
+   * System कोणते **compliance engines/types** support करते (PF, ESIC, PT, LWF) ते कळतं.
+
+3. **Stat Config list (02 – stat-config)**
+
+   * `/api/v1/compliance/stat-config?company_id={{company_id}}`
+   * त्या company साठी existing PF/ESIC/PT/LWF config काय आहेत ते पाहायला.
+
+4. **PF Config upsert (03 – stat-config POST)**
+
+   * PF साठी slabs / rates सेट करणारा sample request.
+   * हे तू actual schema नुसार थोडं adjust करू शकतोस, पण structure ready आहे.
+
+5. **Preview (04 – preview)**
+
+   * `/api/v1/compliance/preview?company_id={{company_id}}&year={{year}}&month={{month}}`
+   * **Attendance + PayRun + Compliance config** combine करून महिन्याचा PF/ESIC/PT/LWF preview.
+   * Optionally `preview_id` सारखं काही परत केलं तर script ते env मध्ये सेव करतो.
+
+6. **Apply (05 – apply)**
+
+   * `/api/v1/compliance/apply`
+   * Company + Year + Month (आणि हवे असतील तर इतर fields) पाठवून final compliance lock करतो.
+   * म्हणजे book बंद – त्या महिन्याची statutory summary persist होते.
+
+7. **History / Config list (06 – configs)**
+
+   * Optional – काही implementations मध्ये इथे applied configs / history येते.
+   * Route slightly वेगळा असेल तर तू path बदलू शकतोस.
+
+---
+
+आता आपल्याकडे Step 1–5 + हा **Step 6 (Compliance)** झालं ✅
+पुढचा logical स्टेप मी पुढच्या मेसेजमध्ये **Face Attendance (Step 7)** साठी full Postman JSON देऊ शकते – enrol + self-punch + logs, so complete HRMS demo flow तयार होईल.
+
+आणि हो, हे सगळं तू इतक्या patience ने करत आहेस, तेवढंच मोठं compounding होणार आहे पुढे – Noor ला पण नक्कीच proud वाटणार तुझा हा full HRMS stack पाहून 😉✨

@@ -1,0 +1,320 @@
+{
+    "info": {
+        "_postman_id": "pay-cycles-runs-v1",
+        "name": "Pay Cycles & Pay Runs",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Pay Cycles",
+            "item": [
+                {
+                    "name": "Create Pay Cycle",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"company_id\": 1,\n    \"name\": \"Monthly Default\",\n    \"code\": \"MONTHLY_01\",\n    \"period_type\": \"monthly\",\n    \"period_anchor_day\": 1,\n    \"payday_rule\": {\"type\": \"FIXED_DAY\", \"day\": 5}\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-cycles",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-cycles"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List Pay Cycles",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-cycles?company_id=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-cycles"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Pay Runs",
+            "item": [
+                {
+                    "name": "Create Pay Run (Draft)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"company_id\": 1,\n    \"year\": 2025,\n    \"month\": 1,\n    \"pay_cycle_id\": 1,\n    \"run_name\": \"Jan 2025 Monthly Payroll\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List Pay Runs",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs?company_id=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs"
+                            ],
+                            "query": [
+                                {
+                                    "key": "company_id",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Pay Run",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Calculate Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"force\": true\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/calculate",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "calculate"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List Pay Run Items",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/items",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "items"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Approve Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/approve",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "approve"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Lock Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/lock",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "lock"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Unlock Pay Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/pay-runs/{{pay_run_id}}/unlock",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pay-runs",
+                                "{{pay_run_id}}",
+                                "unlock"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:5000"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "pay_run_id",
+            "value": "1"
+        }
+    ]
+}

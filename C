@@ -1,0 +1,597 @@
+HRMS workspace tree (generated)
+Note: Dependency/cache folders (node_modules, .venv, .git, __pycache__, .pytest_cache, .yarn) are listed but their contents are not expanded.
+
+.
+|-- AGENTS.md (workspace playbook)
+|-- HRMS_SemiFinal_Build.zip (bundled build archive)
+|-- JSON-API-Import
+|   |-- Get_manager_permission.json (API dump)
+|   |-- HRMS_Attendance_APIs.postman_collection.json (Postman collection)
+|   |-- HRMS_Postman_Sept17.json (Postman export)
+|   |-- OLd is gold
+|   |   |-- All_Almost (folder or file marker)
+|   |   |-- HRMS - Attendance Import (Employees).postman_collection.json (Postman collection)
+|   |   |-- HRMS API — Sept17 (from code).postman_collection.json (Postman collection)
+|   |   |-- New Text Document.txt (notes)
+|   |-- Security Admin.postman_collection.json (Postman collection)
+|   |-- User_create_Role_assign (file without extension)
+|   |-- User_create_Role_assign.json (API dump)
+|   |-- V6_payroll_compliences_paycycles.postman_collection.json (Postman collection)
+|   |-- attandance_csv_import.json (API dump)
+|   |-- attandance_csv_import.txt (notes)
+|   |-- get-all-api.json (API dump)
+|   |-- oct_old_json_usage (file without extension)
+|   |-- payroll
+|   |   |-- HRMS_PayCycles_Collection.postman_collection.json (Postman collection)
+|   |   |-- HRMS_PayCycles_v2.postman_collection.json (Postman collection)
+|   |   |-- HRMS_Payroll_Compliance_v3.postman_collection.json (Postman collection)
+|   |   |-- HRMS_Payroll_Compliance_v4.postman_collection.json (Postman collection)
+|   |   |-- HRMS_Payroll_Trades.postman_collection.json (Postman collection)
+|   |   |-- New Text Document.txt (notes)
+|   |   |-- payroll_compliences.json (API dump)
+|   |-- rbac.json (API dump)
+|   |-- v1.json (API dump)
+|   |-- v3.json (API dump)
+|   |-- v4.json (API dump)
+|   |-- v4.txt (notes)
+|-- Swstik-HRMS-DOcs
+|   |-- 10.ABC UNIT II SALARY SHEET AUG-2025.xlsx (payroll sheet)
+|   |-- 10.ABC Unit II Attendance  AUG-2025.xlsx (attendance sheet)
+|   |-- 11.XYZ Attendance Aug 2025.xlsx (attendance sheet)
+|   |-- 11.XYZ PAYMENT SHEET AUG- 25 FINAL.xlsx (payroll sheet)
+|   |-- 6.NEXVITECH COMPLIANCE WORKING SEPT-2025.xlsx (compliance sheet)
+|   |-- Complete-API-Guide.docx (API guide)
+|   |-- Complete-API-Guide.pdf (API guide)
+|   |-- Complete-API-Guide_V2.pdf (API guide v2)
+|   |-- Progress
+|   |   |-- Hrms Plan (flask + Postgre Sql + React + Tailwind) — No-docker Start.pdf (plan doc)
+|   |   |-- Stage-3.txt (progress notes)
+|   |   |-- stage 2.txt (progress notes)
+|   |   |-- step1.pdf (progress doc)
+|   |-- Test.csv (test CSV)
+|   |-- Test.csv.txt (notes)
+|   |-- attendance import csv.csv (sample CSV)
+|   |-- ~$mplete-API-Guide.docx (Word temp file)
+|-- apps
+|   |-- 11.XYZ Attendance Aug 2025.xlsx (attendance sheet)
+|   |-- 11.XYZ PAYMENT SHEET AUG- 25 FINAL.xlsx (payroll sheet)
+|   |-- 21_ATTENDANCE_MONTHLY_20251126_123246.xlsx (attendance report)
+|   |-- 6.NEXVITECH COMPLIANCE WORKING SEPT-2025.xlsx (compliance sheet)
+|   |-- Frontend (frontend app)
+|   |   |-- HRM-Frontend
+|   |   |   |-- .git (git metadata)
+|   |   |   |-- .gitignore (git ignore rules)
+|   |   |   |-- .pnp.cjs (Yarn PnP runtime)
+|   |   |   |-- .pnp.loader.mjs (Yarn PnP loader)
+|   |   |   |-- .yarn (Yarn metadata)
+|   |   |   |   `-- releases
+|   |   |   |       `-- yarn-4.10.2.cjs (Yarn binary)
+|   |   |   |-- .yarnrc.yml (Yarn config)
+|   |   |   |-- Final_fraft (Postman collections)
+|   |   |   |   |-- 01_core_and_auth_hrms.postman_collection.json
+|   |   |   |   |-- 02_security_rbac_hrms.postman_collection.json
+|   |   |   |   |-- 03_org_masters_hrms.postman_collection.json
+|   |   |   |   |-- 04_Employee Masters.json
+|   |   |   |   |-- 05_Attendance_Masters_HRMS_Phase1.json
+|   |   |   |   |-- 06_Attendance_Devices_Face_HRMS_Phase1.json
+|   |   |   |   |-- 07_Attendance_Punches_Daily_Views_HRMS_Phase1.json
+|   |   |   |   |-- 08_Attendance_Import_Punch_Import_HRMS_Phase1.json
+|   |   |   |   |-- 09_Attendance_Shift_Assignments_HRMS_Phase1.json
+|   |   |   |   |-- 10_Attendance_Self_and_Missed_Punches_HRMS_Phase1.json
+|   |   |   |   |-- 11_Leave_Policies_Balances_Requests_HRMS_Phase1.json
+|   |   |   |   |-- 12_Payroll_Runs_&_Payslips_HRMS_Phase1.json
+|   |   |   |   |-- 13 - Compliance & Statutory Config - HRMS Phase 1.json
+|   |   |   |   |-- 14 - Reports, Dashboards & RGS - HRMS Phase 1.json
+|   |   |   |   |-- 15 - Notifications & Self-Service (ESS) - HRMS Phase 1.json
+|   |   |   |   `-- 16 - Admin Tools, RBAC & Debug - HRMS Phase 1.json
+|   |   |   |-- README.md (frontend docs)
+|   |   |   |-- eslint.config.js (ESLint config)
+|   |   |   |-- index.html (Vite entry)
+|   |   |   |-- index_test.html (HTML test)
+|   |   |   |-- node_modules (dependencies)
+|   |   |   |-- package-lock.json (npm lockfile)
+|   |   |   |-- package.json (package manifest)
+|   |   |   |-- public
+|   |   |   |   |-- HRMS.png (public logo)
+|   |   |   |   `-- vite.svg (Vite logo)
+|   |   |   |-- src
+|   |   |   |   |-- Api.jsx (API client)
+|   |   |   |   |-- App.css (global styles)
+|   |   |   |   |-- App.jsx (root component)
+|   |   |   |   |-- Components
+|   |   |   |   |   |-- FaceAttendance.jsx
+|   |   |   |   |   |-- FaceAttendence
+|   |   |   |   |   |   `-- FaceAttendence.jsx
+|   |   |   |   |   |-- LandingPage
+|   |   |   |   |   |   |-- CTA.jsx
+|   |   |   |   |   |   |-- Features.jsx
+|   |   |   |   |   |   |-- Footer.jsx
+|   |   |   |   |   |   |-- Hero.jsx
+|   |   |   |   |   |   |-- Navbar.jsx
+|   |   |   |   |   |   |-- Pricing.jsx
+|   |   |   |   |   |   |-- Testimonials.jsx
+|   |   |   |   |   |   `-- animations.js
+|   |   |   |   |   |-- Sidebar.jsx
+|   |   |   |   |   |-- ThemeToggle.jsx
+|   |   |   |   |   |-- Topbar.jsx
+|   |   |   |   |   |-- attendance
+|   |   |   |   |   |   `-- MissedPunchModal.jsx
+|   |   |   |   |   |-- auth
+|   |   |   |   |   |   `-- LoginForm.jsx
+|   |   |   |   |   |-- dashboard
+|   |   |   |   |   |   |-- AdminHRDashboard.jsx
+|   |   |   |   |   |   |-- EmployeeDashboard.jsx
+|   |   |   |   |   |   |-- QuickActions.jsx
+|   |   |   |   |   |   |-- RecentActivity.jsx
+|   |   |   |   |   |   |-- StatsGrid.jsx
+|   |   |   |   |   |   |-- SupervisorDashboard.jsx
+|   |   |   |   |   |   |-- UpcomingHolidays.jsx
+|   |   |   |   |   |   `-- charts
+|   |   |   |   |   |       |-- SimpleBarChart.jsx
+|   |   |   |   |   |       `-- SimpleLineChart.jsx
+|   |   |   |   |   |-- profile
+|   |   |   |   |   |   |-- AttendanceCalendar.jsx
+|   |   |   |   |   |   `-- ProfileTabs.jsx
+|   |   |   |   |   `-- ui
+|   |   |   |   |       `-- Cards.jsx
+|   |   |   |   |-- Dasboard
+|   |   |   |   |   `-- Home.jsx
+|   |   |   |   |-- MainScreen.jsx
+|   |   |   |   |-- UseTokenManager.jsx
+|   |   |   |   |-- assets
+|   |   |   |   |   |-- HRMS.png
+|   |   |   |   |   |-- logo.jpg
+|   |   |   |   |   `-- react.svg
+|   |   |   |   |-- context
+|   |   |   |   |   |-- AuthContext.jsx
+|   |   |   |   |   `-- ThemeProvider.jsx
+|   |   |   |   |-- features
+|   |   |   |   |   `-- userSlice.js
+|   |   |   |   |-- index.css
+|   |   |   |   |-- main.jsx
+|   |   |   |   |-- pages
+|   |   |   |   |   |-- Analysis
+|   |   |   |   |   |   `-- dummyAnalysis.jsx
+|   |   |   |   |   |-- Attendance
+|   |   |   |   |   |   |-- Attendance.jsx
+|   |   |   |   |   |   |-- AttendanceExceptions.jsx
+|   |   |   |   |   |   |-- AttendanceUpload.jsx
+|   |   |   |   |   |   |-- EmployeeAttendanceDetail.jsx
+|   |   |   |   |   |   `-- WorkerAttendance.jsx
+|   |   |   |   |   |-- BulkImport
+|   |   |   |   |   |   `-- BulkImport.jsx
+|   |   |   |   |   |-- Company
+|   |   |   |   |   |   |-- ClientDetail.jsx
+|   |   |   |   |   |   |-- ClientEmployees.jsx
+|   |   |   |   |   |   |-- ClientList.jsx
+|   |   |   |   |   |   |-- ClientManagementRoot.jsx
+|   |   |   |   |   |   |-- CompanyClients.jsx
+|   |   |   |   |   |   |-- CompanyDetail.jsx
+|   |   |   |   |   |   |-- CompanyForm.jsx
+|   |   |   |   |   |   `-- CompanyList.jsx
+|   |   |   |   |   |-- Compliance
+|   |   |   |   |   |   |-- Compliance.jsx
+|   |   |   |   |   |   |-- ComplianceCard.jsx
+|   |   |   |   |   |   |-- ComplianceDetails.jsx
+|   |   |   |   |   |   |-- CreateCompliance.jsx
+|   |   |   |   |   |   `-- complianceConstants.js
+|   |   |   |   |   |-- Employees
+|   |   |   |   |   |   |-- EmployeeAddressDetails.jsx
+|   |   |   |   |   |   |-- EmployeeBankDetails.jsx
+|   |   |   |   |   |   |-- EmployeeDetail.jsx
+|   |   |   |   |   |   |-- EmployeeForm.jsx
+|   |   |   |   |   |   |-- EmployeeImportModal.jsx
+|   |   |   |   |   |   |-- EmployeeList.jsx
+|   |   |   |   |   |   `-- MarkAttendance.jsx
+|   |   |   |   |   |-- LandingPage.jsx
+|   |   |   |   |   |-- Leaves
+|   |   |   |   |   |   |-- EmpLeaveManagment.jsx
+|   |   |   |   |   |   `-- LeaveSettings.jsx
+|   |   |   |   |   |-- LogingPage.jsx
+|   |   |   |   |   |-- Messaging
+|   |   |   |   |   |   `-- Messaging.jsx
+|   |   |   |   |   |-- NotFount.jsx
+|   |   |   |   |   |-- Pay-Run
+|   |   |   |   |   |   |-- CreatePayRun.jsx
+|   |   |   |   |   |   |-- PayRun.jsx
+|   |   |   |   |   |   |-- PayRunActions.jsx
+|   |   |   |   |   |   |-- PayRunCard.jsx
+|   |   |   |   |   |   |-- PayRunDetails.jsx
+|   |   |   |   |   |   |-- PayRunItems.jsx
+|   |   |   |   |   |   `-- payRunConstants.js
+|   |   |   |   |   |-- PayCycle
+|   |   |   |   |   |   |-- CreatePayCycle.jsx
+|   |   |   |   |   |   |-- PayCycle.jsx
+|   |   |   |   |   |   |-- PayCycleCard.jsx
+|   |   |   |   |   |   |-- PayCycleDetails.jsx
+|   |   |   |   |   |   `-- payCycleConstants.js
+|   |   |   |   |   |-- Payroll
+|   |   |   |   |   |   |-- PayrollSheet.jsx
+|   |   |   |   |   |   |-- Settings
+|   |   |   |   |   |   |   |-- ClientGrid.jsx
+|   |   |   |   |   |   |   |-- CompanyGrid.jsx
+|   |   |   |   |   |   |   |-- DepartmentGrid.jsx
+|   |   |   |   |   |   |   |-- DesignationGrid.jsx
+|   |   |   |   |   |   |   |-- PayrollSettingsRoot.jsx
+|   |   |   |   |   |   |   `-- PolicyEditor.jsx
+|   |   |   |   |   |   `-- components
+|   |   |   |   |   |       |-- EmployeePayslipView.jsx
+|   |   |   |   |   |       |-- PayRunDetail.jsx
+|   |   |   |   |   |       `-- PayRunList.jsx
+|   |   |   |   |   |-- Tasks
+|   |   |   |   |   |   |-- TaskBoard.jsx
+|   |   |   |   |   |   |-- TaskCard.jsx
+|   |   |   |   |   |   |-- TaskColumn.jsx
+|   |   |   |   |   |   `-- TaskModal.jsx
+|   |   |   |   |   |-- Team
+|   |   |   |   |   |   |-- TeamList.jsx
+|   |   |   |   |   |   `-- TeamManagement.jsx
+|   |   |   |   |   |-- Trades
+|   |   |   |   |   |   |-- CreateTrade.jsx
+|   |   |   |   |   |   |-- EditTrade.jsx
+|   |   |   |   |   |   |-- EditTradeRates.jsx
+|   |   |   |   |   |   |-- Trade.jsx
+|   |   |   |   |   |   |-- TradeCard.jsx
+|   |   |   |   |   |   |-- TradeDetails.jsx
+|   |   |   |   |   |   `-- tradeConstants.js
+|   |   |   |   |   |-- UserManagement
+|   |   |   |   |   |   `-- PermissionManagement.jsx
+|   |   |   |   |   `-- payslip
+|   |   |   |   |       |-- Payslip.jsx
+|   |   |   |   |       |-- PayslipDetail.jsx
+|   |   |   |   |       `-- PayslipList.jsx
+|   |   |   |   |-- services
+|   |   |   |   |   |-- attendanceService.js
+|   |   |   |   |   `-- clientService.js
+|   |   |   |   |-- store
+|   |   |   |   |   `-- index.js
+|   |   |   |-- vite.config.js (Vite config)
+|   |   |   `-- yarn.lock (Yarn lockfile)
+|   |-- Frontend.zip (frontend archive)
+|   |-- HRMS.png (image asset)
+|   |-- Techpro Attendance Format.xlsx (template)
+|   |-- backend (backend service)
+|   |   |-- .env.example (env template)
+|   |   |-- .git (git metadata)
+|   |   |-- .gitattributes
+|   |   |-- .gitignore
+|   |   |-- .renderignore
+|   |   |-- .venv (virtualenv)
+|   |   |-- All_in_one
+|   |   |   |-- Companies.json
+|   |   |   |-- Compliances.json
+|   |   |   |-- Employees_Creation.json
+|   |   |   |-- Everything.json
+|   |   |   |-- Explanation
+|   |   |   |   |-- Attendance & Reports.txt
+|   |   |   |   |-- Auth_Session.txt
+|   |   |   |   |-- Org_n_Masters.txt
+|   |   |   |   |-- S1-Auth_Session.json
+|   |   |   |   |-- S2-Org_n_Masters.json
+|   |   |   |   |-- S3-employees.json
+|   |   |   |   |-- S4-attendance-masters-2025.json
+|   |   |   |   |-- S5-Attendance_n_Reports.json
+|   |   |   |   |-- S6-hrms_step6_compliance.json
+|   |   |   |   |-- S7-Face Attendance_Self-Punch.json
+|   |   |   |   |-- S8-Remaning.json
+|   |   |   |   |-- attendance-masters-2025.txt
+|   |   |   |   |-- hrms_step6_compliance.txt
+|   |   |   |   `-- step3-employees.txt
+|   |   |   |-- Face_Attendance.json
+|   |   |   |-- Pay_Run.json
+|   |   |   |-- Payroll.json
+|   |   |   |-- Punches.json
+|   |   |   `-- Remainng
+|   |   |       |-- Attendance_Bulk_Import.json
+|   |   |       |-- Attendance_Device_Sync.json
+|   |   |       |-- Dashboards.json
+|   |   |       |-- Face_Attendance.json
+|   |   |       |-- In_App_Notifications.json
+|   |   |       |-- Leave_Balances.json
+|   |   |       |-- Monthly_Attendance_Rollup.json
+|   |   |       |-- Pay_Cycles_and_Runs.json
+|   |   |       |-- Payslips_ESS.json
+|   |   |       |-- RBAC_Verification.json
+|   |   |       |-- Statutory_Compliances.json
+|   |   |       `-- Wiring_Verification.json
+|   |   |-- Final_fraft (Postman collections)
+|   |   |   |-- 01_core_and_auth_hrms.postman_collection.json
+|   |   |   |-- 02_security_rbac_hrms.postman_collection.json
+|   |   |   |-- 03_org_masters_hrms.postman_collection.json
+|   |   |   |-- 04_Employee Masters.json
+|   |   |   |-- 05_Attendance_Masters_HRMS_Phase1.json
+|   |   |   |-- 06_Attendance_Devices_Face_HRMS_Phase1.json
+|   |   |   |-- 07_Attendance_Punches_Daily_Views_HRMS_Phase1.json
+|   |   |   |-- 08_Attendance_Import_Punch_Import_HRMS_Phase1.json
+|   |   |   |-- 09_Attendance_Shift_Assignments_HRMS_Phase1.json
+|   |   |   |-- 10_Attendance_Self_and_Missed_Punches_HRMS_Phase1.json
+|   |   |   |-- 11_Leave_Policies_Balances_Requests_HRMS_Phase1.json
+|   |   |   |-- 12_Payroll_Runs_&_Payslips_HRMS_Phase1.json
+|   |   |   |-- 13 - Compliance & Statutory Config - HRMS Phase 1.json
+|   |   |   |-- 14 - Reports, Dashboards & RGS - HRMS Phase 1.json
+|   |   |   |-- 15 - Notifications & Self-Service (ESS) - HRMS Phase 1.json
+|   |   |   `-- 16 - Admin Tools, RBAC & Debug - HRMS Phase 1.json
+|   |   |-- Final_fraft.zip
+|   |   |-- Final_fraft_Dec_12.zip
+|   |   |-- Nov-17-Hrmls_api.zip
+|   |   |-- Nov_15_hrms_api.zip
+|   |   |-- Nov_attandance.json
+|   |   |-- Procfile
+|   |   |-- Updated Nov API
+|   |   |   |-- AntiGravity_API
+|   |   |   |   |-- RGS_Postman_Collection.json
+|   |   |   |   `-- hrms_api_postman_collection.json
+|   |   |   |-- Dashboard.json
+|   |   |   |-- HRMS - Attendance APIs (Full URLs, localhost-5000).postman_collection.json
+|   |   |   |-- HRMS_Face_Attendance.postman_collection.json
+|   |   |   |-- Leave_engine.json
+|   |   |   |-- Updated_attandace_nov_ver2.json
+|   |   |   |-- payslips.json
+|   |   |   `-- tp.txt
+|   |   |-- add_face_column.py
+|   |   |-- add_weekoff_columns.py
+|   |   |-- alembic.ini
+|   |   |-- alembic.ini.bak
+|   |   |-- analysis_output.txt
+|   |   |-- analysis_results.txt
+|   |   |-- analyze_excel.py
+|   |   |-- analyze_excel_headers.py
+|   |   |-- analyze_excel_headers_v2.py
+|   |   |-- analyze_sheets.py
+|   |   |-- analyze_techpro.py
+|   |   |-- att.json
+|   |   |-- check_admin_role.py
+|   |   |-- check_and_fix_query.py
+|   |   |-- check_db_types.py
+|   |   |-- check_holiday_schema.py
+|   |   |-- check_latest_output.py
+|   |   |-- check_perms.py
+|   |   |-- check_role_perms.py
+|   |   |-- check_roles.py
+|   |   |-- check_rollup_data.py
+|   |   |-- check_user_emp.py
+|   |   |-- check_user_role.py
+|   |   |-- cmd1.txt
+|   |   |-- compliences.json
+|   |   |-- compliences_v3.json
+|   |   |-- comploences_V2.json
+|   |   |-- create_admin_user.py
+|   |   |-- create_payroll_register_report.py
+|   |   |-- create_user_perms_table.py
+|   |   |-- data
+|   |   |   `-- nexvitech
+|   |   |       |-- 11.XYZ Attendance Aug 2025.xlsx
+|   |   |       `-- 6.NEXVITECH COMPLIANCE WORKING SEPT-2025.xlsx
+|   |   |-- debug_attendance.py
+|   |   |-- debug_check_doj.py
+|   |   |-- debug_check_pay_items.py
+|   |   |-- debug_check_payslip_count.py
+|   |   |-- debug_check_rollup_status.py
+|   |   |-- debug_check_users.py
+|   |   |-- debug_data.py
+|   |   |-- debug_db_counts.py
+|   |   |-- debug_db_data.py
+|   |   |-- debug_excel.py
+|   |   |-- debug_generate_payslips.py
+|   |   |-- debug_generate_rollups.py
+|   |   |-- debug_list_all_pay_items.py
+|   |   |-- debug_list_designations.py
+|   |   |-- debug_list_users.py
+|   |   |-- debug_pay_run_calc.py
+|   |   |-- debug_payloads.log
+|   |   |-- debug_payroll.py
+|   |   |-- debug_payrun_query.py
+|   |   |-- debug_punch_api.py
+|   |   |-- debug_req.py
+|   |   |-- debug_rgs.py
+|   |   |-- debug_rollup.py
+|   |   |-- debug_routes.py
+|   |   |-- debug_routes_file.py
+|   |   |-- debug_settings_inheritance.py
+|   |   |-- debug_team.py
+|   |   |-- debug_user_perms.py
+|   |   |-- debug_users.py
+|   |   |-- debug_why_zero.py
+|   |   |-- delete_techpro_attendance.py
+|   |   |-- diag.txt
+|   |   |-- diag_output.txt
+|   |   |-- diagnose_payroll.py
+|   |   |-- docs
+|   |   |   |-- db_erd.dot
+|   |   |   `-- db_erd.mmd
+|   |   |-- drop_tables.py
+|   |   |-- excel_dump.csv
+|   |   |-- fill_dummy_attendance.py
+|   |   |-- fix_admin_permissions.py
+|   |   |-- fix_assign_salary.py
+|   |   |-- fix_db_column.py
+|   |   |-- fix_doj.py
+|   |   |-- fix_holiday_schema.py
+|   |   |-- fix_migration.py
+|   |   |-- fix_rgs_query.py
+|   |   |-- fix_rohit_role.py
+|   |   |-- forgotpass.json
+|   |   |-- generate_dummy_nexvitech_data.py
+|   |   |-- generate_postman.py
+|   |   |-- get_company_id.py
+|   |   |-- grant_all_roles.py
+|   |   |-- hrms_api
+|   |   |   |-- .env
+|   |   |   |-- .pytest_cache
+|   |   |   |-- Docs
+|   |   |   |   `-- Hrms Rbac – Setup & Api Guide.pdf
+|   |   |   |-- __init__.py
+|   |   |   |-- __pycache__
+|   |   |   |-- blueprints (Flask routes)
+|   |   |   |-- common (shared helpers)
+|   |   |   |-- extensions (empty package)
+|   |   |   |-- extensions.py
+|   |   |   |-- models (SQLAlchemy models)
+|   |   |   |-- models_nov_19.zip
+|   |   |   |-- rbac.py
+|   |   |   |-- reports_storage
+|   |   |   |-- run_rbac_seed.py
+|   |   |   |-- scripts (empty)
+|   |   |   |-- seed_rbac.py
+|   |   |   |-- services (domain services)
+|   |   |   |-- socket_ext.py
+|   |   |   |-- static
+|   |   |   |-- templates
+|   |   |   |-- verify_password_reset.py
+|   |   |   `-- wsgi.py
+|   |   |-- hrms_api_25-11-2.zip
+|   |   |-- hrms_api_25_nov.zip
+|   |   |-- hrms_api_Dec1.zip
+|   |   |-- hrms_api_Dec15.zip
+|   |   |-- hrms_api_Nov_12.zip
+|   |   |-- hrms_api_Nov_29.zip
+|   |   |-- hrms_api_Nov_30.zip
+|   |   |-- hrms_api_current_status.zip
+|   |   |-- hrms_api_dec2.zip
+|   |   |-- hrms_api_sept-17.zip
+|   |   |-- hrms_bakcend.zip
+|   |   |-- hrms_oct_10.zip
+|   |   |-- hrms_oct_13.zip
+|   |   |-- import_debug.log
+|   |   |-- improvements
+|   |   |   `-- Improvement 1 from pp.txt
+|   |   |-- index_test.html
+|   |   |-- list_employees.py
+|   |   |-- list_reports.py
+|   |   |-- list_users.py
+|   |   |-- lock_rollups.py
+|   |   |-- migrate_banks.py
+|   |   |-- migration_error.txt
+|   |   |-- migrations
+|   |   |-- read_diag.py
+|   |   |-- read_log.py
+|   |   |-- render.yaml
+|   |   |-- reports_storage
+|   |   |-- requirements.txt
+|   |   |-- reset_system.py
+|   |   |-- restore_admin_role.py
+|   |   |-- restore_collection.py
+|   |   |-- routes.txt
+|   |   |-- routes_dump.txt
+|   |   |-- runtime.txt
+|   |   |-- schema_output.txt
+|   |   |-- scripts
+|   |   |   `-- patch_enum_payrun_status.py
+|   |   |-- seed_attendance.py
+|   |   |-- seed_demo_attendance.py
+|   |   |-- seed_employees_attendance.py
+|   |   |-- seed_nexvitech.py
+|   |   |-- seed_payroll_data.py
+|   |   |-- seed_payroll_designations.py
+|   |   |-- server.log
+|   |   |-- setup_designation_structures.py
+|   |   |-- sheets
+|   |   |   `-- 11.XYZ Attendance Aug 2025.xlsx
+|   |   |-- sync_users.py
+|   |   |-- test_calendar.py
+|   |   |-- test_output.txt
+|   |   |-- test_payslip.py
+|   |   |-- test_reports
+|   |   |-- tests
+|   |   |   |-- test_compliance_preview.py
+|   |   |   |-- test_compliance_scope.py
+|   |   |   `-- test_pay_cycle_resolution.py
+|   |   |-- update_and_generate.py
+|   |   |-- update_rgs_template.py
+|   |   |-- upgrade_log.txt
+|   |   |-- uploads
+|   |   |   `-- tasks
+|   |   |       |-- 2_1768848417_HD-Logo-removebg-preview.png
+|   |   |       |-- 3_1768819230_WIN_20260119_13_02_23_Pro.jpg
+|   |   |       `-- 3_1768819256_WIN_20260119_13_02_23_Pro.jpg
+|   |   |-- validate_json.py
+|   |   |-- verify_dashboards.py
+|   |   |-- verify_demo_data.py
+|   |   |-- verify_employee_creation.py
+|   |   |-- verify_excel_columns.py
+|   |   |-- verify_face_module.py
+|   |   |-- verify_leave_api.py
+|   |   |-- verify_leave_policies.py
+|   |   |-- verify_masters.py
+|   |   |-- verify_output.txt
+|   |   |-- verify_payroll_register.py
+|   |   |-- verify_payslip_api.py
+|   |   |-- verify_redesign.py
+|   |   |-- verify_report_update.py
+|   |   |-- verify_rgs.py
+|   |   |-- verify_scoping.py
+|   |   `-- uploads (top-level uploads folder)
+|   |-- backend.zip (backend archive)
+|   |-- employee_import_template (1).xlsx
+|   |-- employee_import_template_filled_20.xlsx
+|   |-- nexvitech_logo-removebg-preview.png
+|   `-- src (master feature modules)
+|       |-- features
+|       |   `-- masters
+|       |       |-- cost-centers
+|       |       |   |-- api.ts
+|       |       |   |-- columns.tsx
+|       |       |   |-- costcenters-form.tsx
+|       |       |   |-- hooks.ts
+|       |       |   `-- schema.ts
+|       |       |-- departments
+|       |       |   |-- api.ts
+|       |       |   |-- columns.tsx
+|       |       |   |-- department-form.tsx
+|       |       |   |-- departments-form.tsx
+|       |       |   |-- hooks.ts
+|       |       |   `-- schema.ts
+|       |       |-- designations
+|       |       |   |-- api.ts
+|       |       |   |-- columns.tsx
+|       |       |   |-- designation-form.tsx
+|       |       |   |-- designations-form.tsx
+|       |       |   |-- hooks.ts
+|       |       |   `-- schema.ts
+|       |       |-- grades
+|       |       |   |-- api.ts
+|       |       |   |-- columns.tsx
+|       |       |   |-- grades-form.tsx
+|       |       |   |-- hooks.ts
+|       |       |   `-- schema.ts
+|       |       `-- locations
+|       |           |-- api.ts
+|       |           |-- columns.tsx
+|       |           |-- hooks.ts
+|       |           |-- location-form.tsx
+|       |           |-- locations-form.tsx
+|       |           `-- schema.ts
+|       `-- pages
+|           `-- masters
+|               |-- companies-page.tsx
+|               |-- costcenters-page.tsx
+|               |-- departments-page.tsx
+|               |-- designations-page.tsx
+|               |-- grades-page.tsx
+|               `-- locations-page.tsx
+|-- backups
+|   |-- HRMS_Postman_Sept17.json (Postman backup)
+|   |-- backend.zip (backend backup)
+|   |-- backend_20251031_121213.zip (backend snapshot)
+|   `-- frontend.zip (frontend backup)
+|-- delete_techpro_attendance.py (standalone cleanup script)
+|-- nexvitech logo.jpg (image asset)
+|-- pending
+|   `-- user post api.txt (pending notes)
+|-- pics
+|   |-- 11.XYZ Attendance Aug 2025.xlsx (sample sheet)
+|   |-- 6.NEXVITECH COMPLIANCE WORKING SEPT-2025.xlsx (sample sheet)
+|   |-- 65313a2dbb8f92185f03f9a43b156d05.jpg (image)
+|   |-- darwinbox-app-screen.webp (image)
+|   |-- darwinbox-dashboard.png (image)
+|   |-- image2-1.webp (image)
+|   |-- images.jpeg (image)
+|   |-- indian-man-smiling-mockup-psd-cheerful-expression-closeup-portra_53876-143269.avif (image)
+|   |-- pngtree-young-indian-man-png-image_10149659.png (image)
+|   `-- red shirt.jpeg (image)
+|-- remaining stuff.txt (notes)
+|-- rocketchat
+|   `-- docker-compose.yml (Rocket.Chat compose)
+|-- singapur.html (standalone HTML)
+|-- spur2.html (standalone HTML)
+`-- test_msg_auth.py (standalone test script)

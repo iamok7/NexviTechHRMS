@@ -283,7 +283,9 @@ class PayslipService:
             },
             attendance={
                 "paid_days": payslip.paid_days,
-                "lop_days": payslip.lop_days
+                "lop_days": payslip.lop_days,
+                "working_days": payslip.paid_days + payslip.lop_days,
+                "ot_hours": next((c.get('units', 0) for c in payslip.earnings_json if c.get('code') == 'OT'), 0)
             },
             earnings=earnings,
             earnings_summary={

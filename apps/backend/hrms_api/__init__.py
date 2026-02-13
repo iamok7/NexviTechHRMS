@@ -1,4 +1,8 @@
 import os
+
+from dotenv import load_dotenv
+load_dotenv()   # loads /opt/NexviTechHRMS/apps/backend/.env if present
+
 # Force reload trigger 2
 import click
 from flask import Flask, request
@@ -48,7 +52,7 @@ def create_app(config_object: str | None = None):
     # CORS (dev) - explicitly allowing everything to fix persistent frontend blocks
     # Using specific origins with credentials to fix 'Access-Control-Allow-Origin' mismatch
     CORS(app, resources={r"/*": {
-        "origins": ["http://localhost:5173", "http://127.0.0.1:5173"],
+        "origins": ["http://localhost:5173", "http://127.0.0.1:5173", "https://hrms.nexvitech.in", "http://localhost:8081", "exp://*"],
         "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         "allow_headers": ["Content-Type", "Authorization"]
     }}, supports_credentials=True)
@@ -179,7 +183,9 @@ def create_app(config_object: str | None = None):
 
     # Weekly Off Rules
     from hrms_api.blueprints.weekly_off import bp as weekly_off_bp
+    from hrms_api.blueprints.analytics import analytics_bp
     app.register_blueprint(weekly_off_bp)
+    app.register_blueprint(analytics_bp)
     app.register_blueprint(leave_bp)
     app.register_blueprint(leave_policies_bp)
     app.register_blueprint(attendance_missed_bp)

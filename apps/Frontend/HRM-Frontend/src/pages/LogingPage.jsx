@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useDispatch } from "react-redux";
 import { setUser } from "../features/userSlice";
-import logo from "../assets/logo.jpg";
 import Api from "../Api";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
@@ -79,8 +78,9 @@ const LoginPage = () => {
 
       {/* Liquid Background */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-indigo-200/40 rounded-full blur-[120px] animate-pulse"></div>
-        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-purple-200/40 rounded-full blur-[120px] animate-pulse animation-delay-2000"></div>
+        <div className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-indigo-300/30 rounded-full blur-[120px] animate-pulse"></div>
+        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-purple-300/30 rounded-full blur-[120px] animate-pulse animation-delay-2000"></div>
+        <div className="absolute top-[40%] left-[30%] w-[400px] h-[400px] bg-blue-200/20 rounded-full blur-[100px] animate-pulse animation-delay-4000"></div>
       </div>
 
       <motion.div
@@ -89,26 +89,26 @@ const LoginPage = () => {
         transition={{ duration: 0.5, type: "spring", stiffness: 100 }}
         className="w-full max-w-md mx-4 relative z-10"
       >
-        <div className="bg-white/70 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-indigo-100/50 rounded-[40px] p-8 md:p-10 overflow-hidden relative">
+        <div className="bg-white/40 backdrop-blur-3xl border border-white/60 shadow-2xl shadow-indigo-200/40 rounded-[40px] p-8 md:p-10 overflow-hidden relative">
 
           {/* Decorative Glow inside card */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-100/50 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
+          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-200/40 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
 
           <div className="relative z-10 flex flex-col items-center text-center">
             <motion.div
               initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: "spring" }}
-              className="w-24 h-24 rounded-[28px] bg-gradient-to-br from-white to-slate-50 p-1 shadow-xl mb-6 border border-white"
+              className="w-28 h-28 rounded-[32px] bg-gradient-to-br from-white/80 to-indigo-50/50 p-2 shadow-xl mb-6 border border-white/50 backdrop-blur-sm"
             >
-              <div className="w-full h-full rounded-[24px] bg-white flex items-center justify-center overflow-hidden">
-                <img src={logo} alt="Logo" className="h-16 w-16 object-contain" />
+              <div className="w-full h-full rounded-[24px] bg-white/90 flex items-center justify-center overflow-hidden shadow-inner">
+                <img src="/HRMS.png" alt="NexviTech HRMS" className="h-20 w-20 object-contain" />
               </div>
             </motion.div>
 
             <h2 className="text-3xl font-black text-slate-800 tracking-tight mb-2">Welcome Back</h2>
-            <p className="text-slate-500 font-medium text-sm mb-8">Sign in to access your HR workspace</p>
+            <p className="text-slate-600 font-medium text-sm mb-8">Sign in to access your HR workspace</p>
 
             {errors.general && (
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="w-full bg-rose-50 border border-rose-100 text-rose-600 px-4 py-3 rounded-2xl text-sm font-bold mb-6 flex items-center justify-center gap-2">
+              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="w-full bg-rose-50/80 border border-rose-100 text-rose-600 px-4 py-3 rounded-2xl text-sm font-bold mb-6 flex items-center justify-center gap-2 backdrop-blur-sm">
                 <span className="w-2 h-2 bg-rose-500 rounded-full animate-pulse"></span>
                 {errors.general}
               </motion.div>
@@ -116,16 +116,16 @@ const LoginPage = () => {
 
             <form onSubmit={handleSubmit} className="w-full space-y-5">
               <div className="space-y-1 text-left">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider ml-1">Email Address</label>
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Email Address</label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FiMail className={`text-slate-400 group-focus-within:text-indigo-500 transition-colors ${errors.email ? 'text-rose-400' : ''}`} size={18} />
+                    <FiMail className={`text-slate-400 group-focus-within:text-indigo-600 transition-colors ${errors.email ? 'text-rose-400' : ''}`} size={18} />
                   </div>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={`w-full pl-11 pr-4 py-4 bg-white/50 border border-slate-200 hover:bg-white focus:bg-white rounded-2xl text-slate-800 font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all ${errors.email ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' : ''}`}
+                    className={`w-full pl-11 pr-4 py-4 bg-white/60 border border-white/50 hover:bg-white/80 focus:bg-white rounded-2xl text-slate-800 font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-sm ${errors.email ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' : ''}`}
                     placeholder="name@company.com"
                   />
                 </div>
@@ -133,16 +133,16 @@ const LoginPage = () => {
               </div>
 
               <div className="space-y-1 text-left">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider ml-1">Password</label>
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Password</label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FiLock className={`text-slate-400 group-focus-within:text-indigo-500 transition-colors ${errors.password ? 'text-rose-400' : ''}`} size={18} />
+                    <FiLock className={`text-slate-400 group-focus-within:text-indigo-600 transition-colors ${errors.password ? 'text-rose-400' : ''}`} size={18} />
                   </div>
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className={`w-full pl-11 pr-4 py-4 bg-white/50 border border-slate-200 hover:bg-white focus:bg-white rounded-2xl text-slate-800 font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all ${errors.password ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' : ''}`}
+                    className={`w-full pl-11 pr-4 py-4 bg-white/60 border border-white/50 hover:bg-white/80 focus:bg-white rounded-2xl text-slate-800 font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-sm ${errors.password ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' : ''}`}
                     placeholder="••••••••"
                   />
                 </div>
@@ -151,8 +151,8 @@ const LoginPage = () => {
 
               <div className="flex items-center justify-between pt-2">
                 <label className="flex items-center gap-2 cursor-pointer group">
-                  <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer transition-all" />
-                  <span className="text-sm font-medium text-slate-500 group-hover:text-slate-700 transition-colors">Remember me</span>
+                  <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer transition-all" />
+                  <span className="text-sm font-medium text-slate-500 group-hover:text-indigo-600 transition-colors">Remember me</span>
                 </label>
                 <a href="#" className="text-sm font-bold text-indigo-600 hover:text-indigo-700 hover:underline">Forgot Password?</a>
               </div>
@@ -162,7 +162,7 @@ const LoginPage = () => {
                 whileTap={{ scale: 0.98 }}
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-2xl font-bold shadow-xl shadow-indigo-200 hover:shadow-indigo-300 transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-4"
+                className="w-full py-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white rounded-2xl font-bold shadow-lg shadow-indigo-200/50 hover:shadow-indigo-300/60 transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-4"
               >
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">

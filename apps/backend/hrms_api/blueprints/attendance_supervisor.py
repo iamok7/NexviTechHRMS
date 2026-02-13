@@ -29,19 +29,27 @@ def get_department_employees():
     user_id = get_jwt_identity()
     current_user_id = int(user_id)
     
-    # optimize query: find linked employee for current user
-    me = Employee.query.filter_by(user_id=current_user_id).first()
-    if not me:
-        return _fail("User is not linked to an employee record", 404)
-        
-    if not me.department_id:
-        return _fail("You are not assigned to any department", 400)
+    user = User.query.get(current_user_id)
+    roles = user.role_codes() if user else []
     
-    # Fetch all employees in same department
-    emps = Employee.query.filter_by(
-        department_id=me.department_id,
-        status='active'
-    ).all()
+    is_privileged = any(r in roles for r in ["admin", "manager", "hr"])
+    
+    if is_privileged:
+        # Privileged users see everyone
+        emps = Employee.query.filter_by(status='active').all()
+    else:
+        # Regular supervisors see only their department
+        me = Employee.query.filter_by(user_id=current_user_id).first()
+        if not me:
+            return _fail("User is not linked to an employee record", 404)
+            
+        if not me.department_id:
+            return _fail("You are not assigned to any department", 400)
+        
+        emps = Employee.query.filter_by(
+            department_id=me.department_id,
+            status='active'
+        ).all()
     
     # ATTENDANCE STATUS CHECK
     date_param = request.args.get('date')
@@ -91,6 +99,8 @@ def get_department_employees():
         data.append({
             "id": e.id,
             "company_id": e.company_id,
+            "company_name": e.company.name if e.company else None,
+            "client_name": e.client.name if e.client else None,
             "code": e.code,
             "first_name": e.first_name,
             "last_name": e.last_name,

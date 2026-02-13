@@ -82,8 +82,8 @@ function App() {
       <Suspense fallback={<LoadingFallback />}>
         <Routes>
           {/* --- Public Routes --- */}
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<LoginPage />} />
+          <Route path="/landing" element={<LandingPage />} />
 
           {/* --- Protected App Routes (Wrapped in MainLayout) --- */}
           <Route element={<MainLayout />}>

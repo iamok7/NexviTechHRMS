@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux';
 import Api from '../../api/Api';
 import moment from 'moment';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { useFocusEffect } from '@react-navigation/native';
 
 const { width } = Dimensions.get('window');
 
@@ -86,15 +87,21 @@ export default function CreateTask({ navigation, route }) {
     const [loading, setLoading] = useState(false);
     const [showAssigneeModal, setShowAssigneeModal] = useState(false);
 
-    useEffect(() => {
-        fetchTeam();
-    }, []);
+    useFocusEffect(
+        React.useCallback(() => {
+            fetchTeam();
+        }, [])
+    );
 
     const fetchTeam = async () => {
         try {
+            console.log("Fetching team for task assignment...");
             const res = await Api.get('/attendance/department-employees');
             if (res.data && res.data.success) {
+                console.log(`Fetched ${res.data.data.length} employees.`);
                 setTeamMembers(res.data.data);
+            } else {
+                console.log("Fetch team failed or empty:", res.data);
             }
         } catch (error) {
             console.log("Fetch Team Error:", error);

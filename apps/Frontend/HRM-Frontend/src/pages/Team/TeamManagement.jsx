@@ -130,9 +130,41 @@ const TeamManagement = () => {
         return 'bg-blue-100 text-blue-700 border-blue-200';
     };
 
+    // --- Edit User Functionality ---
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [editUser, setEditUser] = useState(null);
+    const [editEmail, setEditEmail] = useState("");
+    const [editPassword, setEditPassword] = useState("");
+
+    const handleEditUser = (emp) => {
+        setEditUser(emp);
+        setEditEmail(emp.email || "");
+        setEditPassword("");
+        setShowEditModal(true);
+    };
+
+    const handleUpdateUser = async () => {
+        if (!editUser || !editUser.user_id) {
+            Swal.fire("Error", "User account not linked.", "error");
+            return;
+        }
+
+        try {
+            await Api.put(`/api/v1/users/${editUser.user_id}`, {
+                email: editEmail,
+                password: editPassword || undefined
+            });
+
+            Swal.fire("Success", "User credentials updated.", "success");
+            setShowEditModal(false);
+            fetchLeaders(); // Refresh data
+        } catch (err) {
+            Swal.fire("Error", err.response?.data?.error || "Update failed", "error");
+        }
+    };
+
     return (
         <div className="min-h-screen bg-slate-50 p-6 font-sans text-slate-800 relative overflow-hidden">
-
             {/* Ambient Background */}
             <div className="fixed top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] bg-indigo-200/30 rounded-full blur-[120px]" />
@@ -227,12 +259,18 @@ const TeamManagement = () => {
                                     </div>
 
                                     {/* Actions */}
-                                    <div className="mt-6 pt-4 border-t border-slate-100/50 flex justify-center">
+                                    <div className="mt-6 pt-4 border-t border-slate-100/50 flex justify-between gap-2">
+                                        <button
+                                            onClick={() => handleEditUser(l)}
+                                            className="flex-1 text-slate-500 hover:text-indigo-600 text-xs font-bold flex items-center justify-center gap-2 transition-colors px-4 py-2 hover:bg-indigo-50 rounded-xl"
+                                        >
+                                            <FiBriefcase className="rotate-0" /> Edit User
+                                        </button>
                                         <button
                                             onClick={() => handleDeactivate(l)}
-                                            className="text-slate-400 hover:text-rose-500 text-xs font-bold flex items-center gap-2 transition-colors px-4 py-2 hover:bg-rose-50 rounded-xl"
+                                            className="flex-1 text-slate-400 hover:text-rose-500 text-xs font-bold flex items-center justify-center gap-2 transition-colors px-4 py-2 hover:bg-rose-50 rounded-xl"
                                         >
-                                            <FiTrash2 /> Revoke Access
+                                            <FiTrash2 /> Revoke
                                         </button>
                                     </div>
                                 </motion.div>
@@ -382,6 +420,55 @@ const TeamManagement = () => {
                                 >
                                     <FiCheckCircle /> Confirm Promotion
                                 </button>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
+            {/* Edit User Modal */}
+            <AnimatePresence>
+                {showEditModal && editUser && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowEditModal(false)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
+
+                        <motion.div
+                            initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }}
+                            className="bg-white/95 backdrop-blur-2xl border border-white w-full max-w-md rounded-[32px] shadow-2xl flex flex-col relative z-[101] overflow-hidden"
+                        >
+                            <div className="px-8 py-6 border-b border-slate-100 bg-white/50 flex justify-between items-center sticky top-0 z-10 backdrop-blur-md">
+                                <h2 className="text-xl font-black text-slate-800">Edit Credentials</h2>
+                                <button onClick={() => setShowEditModal(false)} className="p-2 hover:bg-slate-100 rounded-full text-slate-400 transition-colors"><FiX size={24} /></button>
+                            </div>
+
+                            <div className="p-8 space-y-6">
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Login Email (User ID)</label>
+                                        <input
+                                            type="email"
+                                            value={editEmail}
+                                            onChange={e => setEditEmail(e.target.value)}
+                                            className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-700 focus:ring-4 focus:ring-indigo-500/10 focus:outline-none"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">New Password</label>
+                                        <input
+                                            type="password"
+                                            placeholder="Leave empty to keep current"
+                                            value={editPassword}
+                                            onChange={e => setEditPassword(e.target.value)}
+                                            className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-700 focus:ring-4 focus:ring-indigo-500/10 focus:outline-none"
+                                        />
+                                        <p className="text-xs text-slate-400 mt-2 font-medium">Min 6 characters if changing</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="p-6 border-t border-slate-100 bg-white flex justify-end gap-3">
+                                <button onClick={() => setShowEditModal(false)} className="px-6 py-3 rounded-2xl text-slate-500 font-bold hover:bg-slate-50">Cancel</button>
+                                <button onClick={handleUpdateUser} className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold shadow-lg shadow-indigo-200">Save Changes</button>
                             </div>
                         </motion.div>
                     </div>

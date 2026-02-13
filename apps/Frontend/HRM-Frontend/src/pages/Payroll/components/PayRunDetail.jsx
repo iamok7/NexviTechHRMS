@@ -556,13 +556,13 @@ const PayRunDetail = ({
                                             <span className="text-xs font-black uppercase tracking-widest">Personnel</span>
                                         </div>
                                     </th>
-                                    <th colSpan="3" className="px-2 py-3 text-center bg-indigo-50/80 backdrop-blur-xl text-indigo-900 border-b border-indigo-200/50 border-r border-indigo-100/50">
+                                    <th colSpan="5" className="px-2 py-3 text-center bg-indigo-50/80 backdrop-blur-xl text-indigo-900 border-b border-indigo-200/50 border-r border-indigo-100/50">
                                         <span className="bg-white/50 px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border border-indigo-100/50 shadow-sm text-indigo-800">Attendance</span>
                                     </th>
                                     <th colSpan="5" className="px-2 py-3 text-center bg-emerald-50/80 backdrop-blur-xl text-emerald-900 border-b border-emerald-200/50 border-r border-emerald-100/50">
                                         <span className="bg-white/50 px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border border-emerald-100/50 shadow-sm text-emerald-800">Earnings</span>
                                     </th>
-                                    <th colSpan="4" className="px-2 py-3 text-center bg-rose-50/80 backdrop-blur-xl text-rose-900 border-b border-rose-200/50 border-r border-rose-100/50">
+                                    <th colSpan="6" className="px-2 py-3 text-center bg-rose-50/80 backdrop-blur-xl text-rose-900 border-b border-rose-200/50 border-r border-rose-100/50">
                                         <span className="bg-white/50 px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border border-rose-100/50 shadow-sm text-rose-800">Deductions</span>
                                     </th>
                                     <th className="sticky right-0 z-50 p-0">
@@ -576,8 +576,8 @@ const PayRunDetail = ({
                                     <td className="sticky left-0 z-40 bg-[#f8fafc]/95 backdrop-blur-md border-r border-slate-200 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.05)]"></td>
 
                                     {/* Attendance Cols */}
-                                    {['Paid', 'Present', 'LOP'].map((h, i) => (
-                                        <th key={i} className="px-4 py-4 text-center border-b border-white/40 border-r border-white/40 bg-indigo-50/30 text-indigo-900/60">{h}</th>
+                                    {['Work Days', 'Paid', 'Present', 'LOP', 'OT Hrs'].map((h, i) => (
+                                        <th key={i} className={`px-4 py-4 text-center border-b border-white/40 border-r border-white/40 bg-indigo-50/30 text-indigo-900/60 ${h === 'OT Hrs' ? 'text-indigo-700 font-black bg-indigo-100/30' : ''}`}>{h}</th>
                                     ))}
 
                                     {/* Earnings Cols */}
@@ -586,7 +586,7 @@ const PayRunDetail = ({
                                     ))}
 
                                     {/* Deduction Cols */}
-                                    {['PF', 'ESI', 'PT', 'Total Ded'].map((h, i) => (
+                                    {['PF', 'ESI', 'PT', 'Canteen', 'LWF', 'Total Ded'].map((h, i) => (
                                         <th key={i} className={`px-5 py-4 text-right border-b border-white/40 border-r border-white/40 bg-rose-50/20 text-rose-900/60 ${h === 'Total Ded' ? 'text-rose-700 font-black bg-rose-100/30' : ''}`}>{h}</th>
                                     ))}
 
@@ -608,16 +608,27 @@ const PayRunDetail = ({
                                     const isEdited = editedRows.has(item.id);
                                     const isLocked = selectedPayRun.status === 'locked';
 
+                                    const otHours = item.overtime_minutes ? Math.round(item.overtime_minutes / 60) : (item.ot_hours || 0);
+                                    const workingDays = (parseFloat(item.paid_days) || 0) + (parseFloat(item.lop_days) || 0);
+                                    const canteen = getComp('CANTEEN');
+                                    const lwf = getComp('LWF');
+
                                     // Editable Cell Component
                                     const EditableCell = ({ value, field, className = "" }) => (
                                         isLocked ? (
                                             <span className={className}>{parseFloat(value).toLocaleString('en-IN')}</span>
                                         ) : (
                                             <input
-                                                type="number"
+                                                type="text"
+                                                inputMode="decimal"
                                                 value={value}
                                                 onClick={(e) => e.stopPropagation()}
-                                                onChange={(e) => handleFieldChange(item.id, field, e.target.value)}
+                                                onChange={(e) => {
+                                                    const v = e.target.value;
+                                                    if (v === '' || v === '-' || /^-?\d*\.?\d*$/.test(v)) {
+                                                        handleFieldChange(item.id, field, v);
+                                                    }
+                                                }}
                                                 className={`w-20 bg-transparent text-right font-mono text-xs border-none focus:ring-2 focus:ring-indigo-400 focus:bg-white/80 rounded-lg p-1.5 transition-all ${className} ${isEdited ? 'bg-amber-50/50 ring-1 ring-amber-200' : ''}`}
                                             />
                                         )
@@ -656,16 +667,22 @@ const PayRunDetail = ({
                                                 </div>
                                             </td>
 
-                                            {/* Attendance Cells - Editable */}
+                                            {/* Attendance Cells */}
+                                            <td className="px-4 py-5 text-center border-r border-indigo-50/30 bg-white/10">
+                                                <span className="font-bold text-indigo-600 text-sm">{workingDays}</span>
+                                            </td>
                                             <td className="px-4 py-5 text-center border-r border-indigo-50/30 bg-white/10">
                                                 {isLocked ? <span className="font-bold text-slate-600 text-sm">{item.paid_days}</span> : (
-                                                    <input type="number" value={item.paid_days || 0} onClick={(e) => e.stopPropagation()} onChange={(e) => handleFieldChange(item.id, 'paid_days', e.target.value)} className={`w-14 bg-transparent text-center font-bold text-slate-600 text-sm border-none focus:ring-2 focus:ring-indigo-400 focus:bg-white/80 rounded-lg p-1 ${isEdited ? 'bg-amber-50/50 ring-1 ring-amber-200' : ''}`} />
+                                                    <input type="text" inputMode="decimal" value={item.paid_days || 0} onClick={(e) => e.stopPropagation()} onChange={(e) => { const v = e.target.value; if (v === '' || /^\d*\.?\d*$/.test(v)) handleFieldChange(item.id, 'paid_days', v); }} className={`w-14 bg-transparent text-center font-bold text-slate-600 text-sm border-none focus:ring-2 focus:ring-indigo-400 focus:bg-white/80 rounded-lg p-1 ${isEdited ? 'bg-amber-50/50 ring-1 ring-amber-200' : ''}`} />
                                                 )}
                                             </td>
                                             <td className="px-4 py-5 text-center border-r border-indigo-50/30 bg-white/10">
                                                 <span className="font-medium text-slate-400 text-sm">{item.present_days}</span>
                                             </td>
                                             <td className="px-4 py-5 text-center font-bold text-rose-400 text-sm border-r border-indigo-50/30 bg-white/10">{item.lop_days > 0 ? item.lop_days : <span className="text-slate-200 font-normal">-</span>}</td>
+                                            <td className="px-4 py-5 text-center border-r border-indigo-50/30 bg-indigo-50/10">
+                                                <span className="font-black text-indigo-700 text-sm">{otHours}</span>
+                                            </td>
 
                                             {/* Earnings Cells - Editable */}
                                             <td className="px-5 py-5 text-right border-r border-emerald-50/30 bg-emerald-50/5 group-hover:bg-emerald-50/20 transition-colors">
@@ -692,6 +709,12 @@ const PayRunDetail = ({
                                             <td className="px-5 py-5 text-right border-r border-rose-50/30 bg-rose-50/5 group-hover:bg-rose-50/20 transition-colors">
                                                 <EditableCell value={item.pt || 0} field="pt" className="text-slate-500" />
                                             </td>
+                                            <td className="px-5 py-5 text-right border-r border-rose-50/30 bg-rose-50/5 group-hover:bg-rose-50/20 transition-colors">
+                                                <span className="font-mono text-xs text-slate-500">{canteen.toLocaleString('en-IN')}</span>
+                                            </td>
+                                            <td className="px-5 py-5 text-right border-r border-rose-50/30 bg-rose-50/5 group-hover:bg-rose-50/20 transition-colors">
+                                                <span className="font-mono text-xs text-slate-500">{lwf.toLocaleString('en-IN')}</span>
+                                            </td>
                                             <td className="px-5 py-5 text-right font-mono text-xs font-black text-rose-600 bg-rose-50/30 border-r border-rose-100/50 group-hover:bg-rose-100/40 transition-colors">{parseFloat(item.deductions).toLocaleString('en-IN')}</td>
 
                                             {/* Sticky Net Pay */}
@@ -711,7 +734,7 @@ const PayRunDetail = ({
                                     <td className="sticky left-0 z-50 bg-[#1e293b] px-8 py-6 border-t border-slate-700 rounded-bl-[2.5rem]">
                                         <div className="text-xs font-black uppercase tracking-widest text-slate-400">Grand Total</div>
                                     </td>
-                                    <td colSpan="3" className="bg-[#1e293b] border-t border-slate-700"></td>
+                                    <td colSpan="5" className="bg-[#1e293b] border-t border-slate-700"></td>
                                     <td colSpan="4" className="bg-[#1e293b] border-t border-emerald-900/50 relative">
                                         <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
                                     </td>
@@ -719,7 +742,7 @@ const PayRunDetail = ({
                                         <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider mb-1 opacity-80">Total Gross</div>
                                         <div className="text-lg font-black tabular-nums text-emerald-50">₹{totals.gross.toLocaleString('en-IN')}</div>
                                     </td>
-                                    <td colSpan="3" className="bg-[#1e293b] border-t border-rose-900/50 relative">
+                                    <td colSpan="5" className="bg-[#1e293b] border-t border-rose-900/50 relative">
                                         <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-rose-500/50 to-transparent"></div>
                                     </td>
                                     <td className="px-5 py-6 text-right bg-[#1e293b] border-t border-rose-900/50">

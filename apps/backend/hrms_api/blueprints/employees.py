@@ -116,6 +116,7 @@ def _parse_date(val):
 def _row(x: Employee):
     return {
         "id": x.id,
+        "user_id": x.user_id,
         "code": x.code,
         "email": x.email,
         "first_name": x.first_name,

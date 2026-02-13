@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create an axios instance
 const Api = axios.create({
-    baseURL: 'http://192.168.1.37:5000/api/v1',
+    baseURL: 'https://hrms.nexvitech.in/api/v1',
     headers: {
         'Content-Type': 'application/json',
     },

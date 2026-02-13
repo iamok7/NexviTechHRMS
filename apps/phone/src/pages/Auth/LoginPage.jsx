@@ -19,6 +19,7 @@ import { Feather } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useDispatch } from 'react-redux';
 import * as SecureStore from 'expo-secure-store'; // Import SecureStore
+import LottieView from 'lottie-react-native';
 import Api from '../../api/Api';
 
 const { width, height } = Dimensions.get('window');
@@ -108,8 +109,13 @@ export default function LoginPage({ navigation }) {
                     payload: { ...response.data.user, token }
                 });
 
-                // Navigate to Dashboard
-                navigation.replace('Dashboard');
+                // Navigate based on Role
+                const roles = response.data.user.roles || [];
+                if (roles.includes('manager') || roles.includes('admin') || roles.includes('hr')) {
+                    navigation.replace('ManagerDashboard');
+                } else {
+                    navigation.replace('Dashboard');
+                }
             } else {
                 Alert.alert('Login Failed', 'Invalid response from server.');
             }
@@ -142,8 +148,14 @@ export default function LoginPage({ navigation }) {
                             {/* Logo Area */}
                             <View style={styles.logoContainer}>
                                 <View style={styles.logoBox}>
-                                    <Feather name="hexagon" size={32} color="#4f46e5" />
+                                    <LottieView
+                                        source={require('../../../assets/N_Motion.json')}
+                                        autoPlay
+                                        loop
+                                        style={{ width: 140, height: 140 }}
+                                    />
                                 </View>
+                                <Text style={styles.logoText}>NexviTech Intelligence</Text>
                             </View>
 
                             <Text style={styles.title}>Welcome Back</Text>
@@ -255,19 +267,18 @@ const styles = StyleSheet.create({
         marginBottom: 24,
     },
     logoBox: {
-        width: 80,
-        height: 80,
-        borderRadius: 24,
-        backgroundColor: '#fff',
+        width: 150,
+        height: 150,
         alignItems: 'center',
         justifyContent: 'center',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
-        elevation: 4,
-        borderWidth: 1,
-        borderColor: '#f1f5f9',
+    },
+    logoText: {
+        fontSize: 18,
+        fontWeight: '800',
+        color: '#312e81',
+        marginTop: -10,
+        letterSpacing: 1.2,
+        textTransform: 'uppercase',
     },
     title: {
         fontSize: 28,

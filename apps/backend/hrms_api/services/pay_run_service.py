@@ -296,7 +296,7 @@ def calculate_pay_run_items(
         
         rule_hra_pct = Decimal(rules.get("hra_percentage", 5)) # Default 5%
         rule_bonus_pct = Decimal(rules.get("bonus_percentage", 8.33)) # Default 8.33%
-        rule_lww_pct = Decimal(rules.get("lww_percentage", 0)) # LWW
+        rule_lww_pct = Decimal(rules.get("lww_percentage", 5)) # LWW 5% of Basic+DA
         
         rule_other_allow = Decimal(rules.get("other_allowance_amount", 0))
         rule_site_allow = Decimal(rules.get("site_allowance_amount", 0))
@@ -334,8 +334,13 @@ def calculate_pay_run_items(
         earned_site = round(rule_site_allow * earnings_factor, 2)
         earned_travel = round(rule_travel_allow * earnings_factor, 2)
         
-        # Total Gross
+        # Total Gross (includes all salary components per user specification)
+        # User wants: HRA 5%, Bonus 8.33%, LWW 5% all as part of monthly salary
         earned_gross = earned_basic + earned_spl_allow + earned_hra + earned_bonus + earned_lww + earned_other + earned_site + earned_travel
+        
+        # ESIC Gross: For ESI eligibility check, use gross EXCLUDING Bonus & LWW
+        # This follows ESI Act standards where bonus/LWW are not part of ESI wages
+        esic_gross = earned_basic + earned_spl_allow + earned_hra + earned_other + earned_site + earned_travel
         
         # --- Overtime Calculation ---
         ot_mins = float(rollup.overtime_minutes or 0)
@@ -378,17 +383,17 @@ def calculate_pay_run_items(
         ded_canteen = Decimal(0)
         
         # 1. PF (12%)
-        # Excel Col 'PF(12%)'. Row 4: 2278.
-        # Base: (Basic+Spl) 18986. 12% = 2278.32 -> rounded to 2278?
-        # Row 8: Base 17525.53. 12% = 2103.06 -> 2103.
-        # Excel seems to round to nearest int? Or floor?
+        # Excel formula: =ROUND(IF(ROUND(AB,0)>15000, 1800, ROUND(AB,0)*12/100), 0.5)
+        # PF base is Basic+DA (earned_base_sum). Capped at 15000.
+        # If base > 15000, PF = flat 1800. Otherwise PF = base * 12%.
         if rules.get("pf_enabled"):
-             # PF Base is usually Basic + DA (Spl Allow)
-             # Ceiling check? Excel doesn't seem to cap at 15000 based on Row 1 (18986 > 15000, PF calculated on full 18986).
-             # So calculating on full earned_base_sum
              pf_rate = Decimal(rules.get("pf_employee_contribution", 12)) / 100
-             raw_pf = earned_base_sum * pf_rate
-             ded_pf = round(raw_pf, 0) # Round to nearest int generally preferred in India payroll
+             pf_base = round(earned_base_sum, 0)  # ROUND(AB, 0)
+             pf_ceiling = Decimal(rules.get("pf_ceiling", 15000))
+             if pf_base > pf_ceiling:
+                 ded_pf = round(pf_ceiling * pf_rate, 0)  # e.g. 15000 * 12% = 1800
+             else:
+                 ded_pf = round(pf_base * pf_rate, 0)
             
         # 2. ESI (0.75%)
         # Excel Col 'ESI (0.75%)'. Row 4: 0.
@@ -398,15 +403,14 @@ def calculate_pay_run_items(
         # Standard ESI: Gross <= 21000.
         # Let's assume Standard rule.
         if rules.get("esi_enabled"):
-            # If Gross <= 21000, 0.75% of Gross. 
-            # Note: Gross usually includes OT. We need to be careful.
-            # For now use earned_gross.
-            if earned_gross <= 21000:
+            # ESI eligibility uses ESIC Gross (excludes Bonus & LWW per Excel Col BJ)
+            # Excel formula: ESIC Gross = SUM(AI:AK) = Gross + OT + AttBonus
+            # If ESIC Gross <= 21000, ESI = 0.75% of ESIC Gross
+            esi_check_gross = esic_gross + earned_ot_amount  # Add OT to ESIC gross
+            if esi_check_gross <= 21000:
                  esi_rate = Decimal(rules.get("esi_employee_contribution", 0.75)) / 100
-                 # ESI is always rounded up to next rupee? Or standard round?
-                 # Round Up is standard.
                  import math
-                 ded_esi = Decimal(math.ceil(earned_gross * esi_rate))
+                 ded_esi = Decimal(math.ceil(esi_check_gross * esi_rate))
             else:
                  ded_esi = Decimal(0)
 
@@ -416,14 +420,16 @@ def calculate_pay_run_items(
         # 7500 - 10000 : 175
         # > 10000 : 200 (300 in Feb)
         if rules.get("pt_enabled"):
-            # PT depends on 'Gross' (usually excluding HRA in some states, but commonly Gross).
-            # Assuming Gross.
-            earnings_for_pt = earned_gross # Simplify
+            # Excel formula: =IF(AO<7500, 0, IF(AO<10000, 175, 200))
+            # AO = TOTAL GROSS (earned_gross including OT)
+            # Note: Excel formula for Dec doesn't distinguish Feb (300); 
+            # keeping the Feb=300 logic as standard Maharashtra PT.
+            earnings_for_pt = earned_gross  # Total Gross (AO in Excel)
             
             if earnings_for_pt > 10000:
                 is_feb = (run.month == 2)
                 ded_pt = Decimal(300) if is_feb else Decimal(200)
-            elif earnings_for_pt > 7500:
+            elif earnings_for_pt >= Decimal(7500):
                 ded_pt = Decimal(175)
             else:
                 ded_pt = Decimal(0)
@@ -453,6 +459,12 @@ def calculate_pay_run_items(
             {"code": "OTHER", "name": "Other Allowance", "amount": float(earned_other), "type": "earning", "rate": float(rule_other_allow)},
             {"code": "SITE_ALLOW", "name": "Site Allowance", "amount": float(earned_site), "type": "earning", "rate": float(rule_site_allow)},
             {"code": "TRAVEL_ALLOW", "name": "Traveling Allowance", "amount": float(earned_travel), "type": "earning", "rate": float(rule_travel_allow)},
+            
+            # Deductions
+            {"code": "PF_EMP", "name": "Provident Fund", "amount": float(ded_pf), "type": "deduction"},
+            {"code": "ESI_EMP", "name": "ESIC", "amount": float(ded_esi), "type": "deduction"},
+            {"code": "PT", "name": "Professional Tax", "amount": float(ded_pt), "type": "deduction"},
+            {"code": "LWF", "name": "Labour Welfare Fund", "amount": float(ded_lwf), "type": "deduction"},
             {"code": "CANTEEN", "name": "Canteen", "amount": float(ded_canteen), "type": "deduction"},
         ]
         

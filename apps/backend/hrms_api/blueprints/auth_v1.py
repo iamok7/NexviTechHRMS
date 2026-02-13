@@ -17,7 +17,9 @@ def _user_payload(u: User):
         "email": u.email, 
         "full_name": u.full_name, 
         "roles": u.role_codes(),
-        "employeeId": emp.id if emp else None
+        "employeeId": emp.id if emp else None,
+        "company_id": emp.company_id if emp else None,
+        "client_id": emp.client_id if emp else None
     }
 
 @bp.route("/login", methods=["POST"])

@@ -120,6 +120,7 @@ def list_items(id):
         "lop_days": i.lop_days,
         "leave_paid_days": i.leave_paid_days,
         "leave_unpaid_days": i.leave_unpaid_days,
+        "overtime_minutes": i.overtime_minutes or 0,
         "gross": float(i.gross or 0),
         "deductions": float(i.deductions or 0),
         "net": float(i.net or 0),

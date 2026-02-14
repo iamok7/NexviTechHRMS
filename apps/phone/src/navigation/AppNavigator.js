@@ -15,6 +15,7 @@ import TaskList from '../pages/Tasks/TaskList';
 import CreateTask from '../pages/Tasks/CreateTask';
 import TaskDetail from '../pages/Tasks/TaskDetail';
 import RequestEmployee from '../pages/Onboarding/RequestEmployee';
+import PostRequirement from '../pages/Recruitment/PostRequirement';
 
 import AuthLoadingScreen from '../pages/Auth/AuthLoadingScreen';
 import UserManagement from '../pages/Admin/UserManagement';
@@ -44,6 +45,7 @@ export default function AppNavigator() {
                 <Stack.Screen name="CreateTask" component={CreateTask} options={{ headerShown: false }} />
                 <Stack.Screen name="TaskDetail" component={TaskDetail} options={{ headerShown: false }} />
                 <Stack.Screen name="RequestEmployee" component={RequestEmployee} options={{ headerShown: false }} />
+                <Stack.Screen name="PostRequirement" component={PostRequirement} options={{ headerShown: false }} />
                 <Stack.Screen name="AttendanceUpload" component={AttendanceUpload} options={{ title: 'Attendance Upload' }} />
                 <Stack.Screen name="FaceAttendanceSelect" component={FaceAttendanceSelect} options={{ headerShown: false }} />
                 <Stack.Screen name="FaceAttendanceCamera" component={FaceAttendanceCamera} options={{ headerShown: false }} />

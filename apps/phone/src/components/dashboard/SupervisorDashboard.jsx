@@ -229,18 +229,19 @@ export default function SupervisorDashboard({ navigation }) {
                     </BlurView>
 
                     {/* Face Attendance Card (New) */}
+                    {/* Post Requirement Card */}
                     <TouchableOpacity
-                        onPress={() => navigation.navigate('FaceAttendanceSelect')}
+                        onPress={() => navigation.navigate('PostRequirement')}
                         activeOpacity={0.8}
                         style={{ flex: 1 }}
                     >
                         <BlurView intensity={60} tint="light" style={styles.statCard}>
                             <View style={[styles.iconBox, { backgroundColor: '#8b5cf6' }]}>
-                                <Feather name="camera" size={24} color="white" />
+                                <Feather name="plus-square" size={24} color="white" />
                             </View>
-                            <Text style={styles.statLabel}>FACE ATTENDANCE</Text>
-                            <Text style={styles.statValue}>Scan</Text>
-                            <Text style={[styles.statSub, { color: '#8b5cf6' }]}>Verify & Mark</Text>
+                            <Text style={styles.statLabel}>REQUIREMENTS</Text>
+                            <Text style={styles.statValue}>Post New</Text>
+                            <Text style={[styles.statSub, { color: '#8b5cf6' }]}>Manpower Request</Text>
                         </BlurView>
                     </TouchableOpacity>
                 </View>

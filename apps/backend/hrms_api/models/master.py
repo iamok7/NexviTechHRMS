@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy.sql import func
+from sqlalchemy.dialects.postgresql import JSONB
 
 from hrms_api.extensions import db
 
@@ -109,6 +110,9 @@ class Designation(db.Model):
     client_id = db.Column(db.Integer, db.ForeignKey("clients.id", ondelete="CASCADE"), nullable=True)
     name = db.Column(db.String(120), nullable=False)
     ot_rate = db.Column(db.Float, default=0.0, nullable=True)
+    # Per-designation PF/ESIC overrides (inherits from client settings when absent)
+    # Keys: pf_enabled, pf_limit_enabled, pf_ceiling, esic_enabled, esic_deduction_base
+    compliance_overrides = db.Column(JSONB, default=dict, server_default='{}', nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 

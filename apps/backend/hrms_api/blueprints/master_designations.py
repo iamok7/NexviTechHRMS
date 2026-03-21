@@ -77,6 +77,7 @@ def _row(x: Designation):
         "created_at": x.created_at.isoformat() if x.created_at else None,
         "updated_at": x.updated_at.isoformat() if getattr(x, "updated_at", None) else None,
         "ot_rate": x.ot_rate or 0.0,
+        "compliance_overrides": x.compliance_overrides or {},
     }
 
 
@@ -263,6 +264,9 @@ def update_designation(des_id: int):
             obj.ot_rate = float(data.get("ot_rate"))
         except:
              pass # ignore bad format
+
+    if "compliance_overrides" in data:
+        obj.compliance_overrides = data.get("compliance_overrides") or {}
 
     dup = Designation.query.filter(
         Designation.id != obj.id,

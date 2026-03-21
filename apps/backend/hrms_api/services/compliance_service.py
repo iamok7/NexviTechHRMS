@@ -70,27 +70,59 @@ def generate_compliances_for_pay_run(pay_run_id: int, current_user_id: int, forc
     for item in items:
         components = item.components_json or []
         gross = Decimal(str(item.gross))
+
+        # --- Load Client Settings (PF limit, ESIC base) ---
+        client_settings = {}
+        if item.employee and hasattr(item.employee, 'client_id') and item.employee.client_id:
+            from hrms_api.models.client import Client
+            client_obj = Client.query.get(item.employee.client_id)
+            if client_obj:
+                client_settings = client_obj.settings or {}
+
+        # --- Load Designation-level Overrides ---
+        designation_overrides = {}
+        if item.employee and hasattr(item.employee, 'designation_id') and item.employee.designation_id:
+            from hrms_api.models.master import Designation
+            desig_obj = Designation.query.get(item.employee.designation_id)
+            if desig_obj and desig_obj.compliance_overrides:
+                designation_overrides = desig_obj.compliance_overrides
+
+        # Merge: designation overrides win over client settings
+        effective_settings = {**client_settings, **{k: v for k, v in designation_overrides.items() if v is not None}}
         
         # --- PF Calculation ---
         if pf_config:
-            # Check if existing locked
-            existing_pf = PfContribution.query.filter_by(pay_run_id=pay_run_id, employee_id=item.employee_id).first()
-            if existing_pf and existing_pf.status == 'locked' and not force:
+            # Skip PF if designation explicitly disables it
+            if effective_settings.get('pf_enabled') is False:
                 stats["pf"]["skipped"] += 1
             else:
+            # Check if existing locked
+              existing_pf = PfContribution.query.filter_by(pay_run_id=pay_run_id, employee_id=item.employee_id).first()
+              if existing_pf and existing_pf.status == 'locked' and not force:
+                stats["pf"]["skipped"] += 1
+              else:
                 base_codes = pf_config.base_wage_components or []
                 wage_base = _calculate_wage_base(components, base_codes)
                 
-                # Apply ceiling for contribution calculation
-                # Usually: if wage > 15000, contrib is on 15000 (unless voluntary)
-                # We'll assume strict ceiling for now as per typical statutory rules
-                calc_wage = wage_base
-                if pf_config.wage_ceiling and wage_base > pf_config.wage_ceiling:
-                    calc_wage = pf_config.wage_ceiling
+                # Calculate contributions on full wage base first
+                emp_contrib = _round_value(wage_base * (pf_config.employee_rate / 100), pf_config.rounding_rule)
+                er_epf = _round_value(wage_base * (pf_config.employer_rate_epf / 100), pf_config.rounding_rule)
+                er_eps = _round_value(wage_base * (pf_config.employer_rate_eps / 100), pf_config.rounding_rule)
                 
-                emp_contrib = _round_value(calc_wage * (pf_config.employee_rate / 100), pf_config.rounding_rule)
-                er_epf = _round_value(calc_wage * (pf_config.employer_rate_epf / 100), pf_config.rounding_rule)
-                er_eps = _round_value(calc_wage * (pf_config.employer_rate_eps / 100), pf_config.rounding_rule)
+                # Then cap deductions if settings have PF limit enabled
+                pf_limit_enabled = effective_settings.get("pf_limit_enabled", True)
+                if pf_limit_enabled:
+                    pf_max_deduction = _round_value(
+                        (pf_config.wage_ceiling or Decimal(15000)) * (pf_config.employee_rate / 100),
+                        pf_config.rounding_rule
+                    ) if pf_config.wage_ceiling else None
+                    if "pf_ceiling" in effective_settings and effective_settings["pf_ceiling"]:
+                        pf_max_deduction = Decimal(str(effective_settings["pf_ceiling"]))
+                    if pf_max_deduction:
+                        if emp_contrib > pf_max_deduction:
+                            emp_contrib = pf_max_deduction
+                        if er_epf > pf_max_deduction:
+                            er_epf = pf_max_deduction
                 
                 if not existing_pf:
                     existing_pf = PfContribution(
@@ -116,20 +148,33 @@ def generate_compliances_for_pay_run(pay_run_id: int, current_user_id: int, forc
 
         # --- ESIC Calculation ---
         if esic_config:
-            existing_esic = EsicContribution.query.filter_by(pay_run_id=pay_run_id, employee_id=item.employee_id).first()
-            if existing_esic and existing_esic.status == 'locked' and not force:
+            # Skip ESIC if designation explicitly disables it
+            if effective_settings.get('esic_enabled') is False:
                 stats["esic"]["skipped"] += 1
             else:
-                # ESIC eligibility is usually based on Gross Wages
-                wage_base = gross
-                
+              existing_esic = EsicContribution.query.filter_by(pay_run_id=pay_run_id, employee_id=item.employee_id).first()
+              if existing_esic and existing_esic.status == 'locked' and not force:
+                stats["esic"]["skipped"] += 1
+              else:
+                # ESIC eligibility: Gross Without OT <= wage_ceiling (21000)
+                # Calculation base: Gross WITH OT when eligible
+                eligibility_base = gross  # fallback
+                if item.calc_meta and 'gross_without_ot' in item.calc_meta:
+                    eligibility_base = Decimal(str(item.calc_meta['gross_without_ot']))
+
                 is_eligible = True
-                if esic_config.wage_ceiling and wage_base > esic_config.wage_ceiling:
+                if esic_config.wage_ceiling and eligibility_base > esic_config.wage_ceiling:
                     is_eligible = False
                 
                 if is_eligible:
-                    emp_contrib = _round_value(wage_base * (esic_config.employee_rate / 100), esic_config.rounding_rule)
-                    er_contrib = _round_value(wage_base * (esic_config.employer_rate / 100), esic_config.rounding_rule)
+                    # Apply ESIC rate on base determined by effective setting
+                    esic_base_setting = effective_settings.get("esic_deduction_base", "gross_with_ot")
+                    if esic_base_setting == "gross_without_ot" and item.calc_meta and 'gross_without_ot' in item.calc_meta:
+                        esic_calc_base = Decimal(str(item.calc_meta['gross_without_ot']))
+                    else:
+                        esic_calc_base = gross
+                    emp_contrib = _round_value(esic_calc_base * (esic_config.employee_rate / 100), esic_config.rounding_rule)
+                    er_contrib = _round_value(esic_calc_base * (esic_config.employer_rate / 100), esic_config.rounding_rule)
                 else:
                     emp_contrib = Decimal(0)
                     er_contrib = Decimal(0)

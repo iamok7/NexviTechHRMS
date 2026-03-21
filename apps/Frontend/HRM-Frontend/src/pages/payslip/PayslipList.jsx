@@ -68,8 +68,8 @@ export default function PayslipList({
   const filteredPayslips = payslips.filter(
     (payslip) =>
       payslip.employee_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payslip.emp_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payslip.department?.toLowerCase().includes(searchTerm.toLowerCase())
+      payslip.employee_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      payslip.department_name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const loadMore = () => {
@@ -164,7 +164,10 @@ export default function PayslipList({
         </div>
 
         {/* Payslips Table */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/50 bg-white/50 backdrop-blur-xl">
+        <div 
+          id="scrollableDiv"
+          className="overflow-auto h-[calc(100vh-380px)] min-h-[300px] rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/50 bg-white/50 backdrop-blur-xl"
+        >
           <InfiniteScroll
             dataLength={filteredPayslips.length}
             next={loadMore}
@@ -226,7 +229,7 @@ export default function PayslipList({
                           <FiFileText className="w-4 h-4" />
                         </div>
                         <span className="font-bold text-slate-700">
-                          {payslip.employee_id}
+                          {payslip.employee_code}
                         </span>
                       </div>
                     </td>
@@ -237,12 +240,12 @@ export default function PayslipList({
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold border border-slate-200">
-                        {payslip.department}
+                        {payslip.department_name || '-'}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-slate-500 text-sm font-medium">
-                        {payslip.designation}
+                        {payslip.designation_name || '-'}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
@@ -279,7 +282,7 @@ export default function PayslipList({
                           <FiEye className="w-5 h-5" />
                         </button>
                         <button
-                          onClick={() => onDownloadPayslip(payslip.employee_id)}
+                          onClick={() => onDownloadPayslip(payslip.id)}
                           className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"
                           title="Download Payslip"
                         >

@@ -14,6 +14,7 @@ import Api from "../../Api";
 // Import the sub-components we'll create
 import PayslipList from "./PayslipList";
 import PayslipDetail from "./PayslipDetail";
+import { generatePayslipDetailPDF } from "../../utils/payslipPdfGenerator";
 
 export default function Payslip() {
   const user = useSelector((state) => state.user);
@@ -62,32 +63,29 @@ export default function Payslip() {
     setSelectedPayslip(null);
   };
 
-  const handleDownloadPayslip = async (employeeId) => {
+  const handleDownloadPayslip = async (payslipId) => {
     try {
+      // Fetch full payslip detail by its record ID
       const response = await Api.get(
-        `/api/v1/payroll/payslips/${employeeId}/download?company_id=${selectedCompany?.id}&year=${selectedYear}&month=${selectedMonth}&format=html`,
-        { responseType: "blob" }
+        `/api/v1/payroll/payslips/${payslipId}`
       );
 
-      // Create a blob from the response
-      const blob = new Blob([response.data], { type: "text/html" });
-      const url = window.URL.createObjectURL(blob);
+      if (response.data.success && response.data.data) {
+        // 2. Format Currency helper
+        const formatCurrency = (amount) => {
+          return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }).format(amount || 0);
+        };
 
-      // Create a temporary link element
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute(
-        "download",
-        `payslip_${employeeId}_${selectedYear}_${selectedMonth}.html`
-      );
-
-      // Append to body, click, and remove
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      // Revoke the object URL
-      window.URL.revokeObjectURL(url);
+        // 3. Generate PDF
+        generatePayslipDetailPDF(response.data.data, formatCurrency);
+      } else {
+        alert("Failed to fetch payslip details for generating PDF.");
+      }
     } catch (error) {
       console.error("Error downloading payslip:", error);
       alert("Failed to download payslip. Please try again.");
